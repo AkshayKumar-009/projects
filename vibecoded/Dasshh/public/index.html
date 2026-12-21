@@ -67,7 +67,12 @@ textarea{width:100%;box-sizing:border-box;background:var(--bg);color:var(--fg);b
 .c.lv,.b.lv{background:repeating-linear-gradient(135deg,var(--l0) 0 3px,var(--line) 3px 6px)}
 .bk input{flex:1;min-width:150px;background:var(--bg);color:var(--fg);border:1px solid var(--line);font:inherit;padding:6px}.bk button:disabled{opacity:.4}
 .hrs{font-variant-numeric:tabular-nums}
-.tmr{position:fixed;right:12px;bottom:12px;display:flex;gap:6px;align-items:center;background:var(--pan);border:1px solid var(--line);padding:6px 8px;font-size:13px;z-index:9}.tmr button{background:none;border:1px solid var(--line);color:var(--fg);font:inherit;font-size:12px;padding:6px 8px;min-height:34px}.tmr b{font-size:18px;color:var(--acc);font-variant-numeric:tabular-nums;min-width:52px}</style>
+.tmr{position:fixed;right:12px;bottom:12px;display:flex;gap:6px;align-items:center;background:var(--pan);border:1px solid var(--line);padding:6px 8px;font-size:13px;z-index:9}.tmr button{background:none;border:1px solid var(--line);color:var(--fg);font:inherit;font-size:12px;padding:6px 8px;min-height:34px}.tmr b{font-size:18px;color:var(--acc);font-variant-numeric:tabular-nums;min-width:52px}
+.tmr[hidden]{display:none}
+.pl{background:none;border:1px solid var(--line);color:var(--acc);font:inherit;font-size:16px;width:40px;height:40px;padding:0;flex:none}
+.pl:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tv{color:var(--acc);font-variant-numeric:tabular-nums}
+.rc{margin:0;padding:0 8px 10px 44px;border-left:3px solid var(--acc)}</style>
 <main id="app"></main><div id="tm" class="tmr"></div>
 <script>
 let P={};
@@ -88,6 +93,7 @@ const base=p.all||(w==6?p.sa.concat(we):w==0?p.su.concat(we):p.wk);
 const cu=js("c",[]).filter(c=>k>=c.from&&(!c.to||k<=c.to));
 const b=base.concat(cu.map(c=>[esc(c.t),"mine",c.id]));return{p,b,n0:base.length,core:b.length}}
 const js=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
+let TM=js("tm",null),iv=0;const T0=document.title;if(TM&&!(/^\d{4}-\d\d-\d\d$/.test(TM.date)&&/^[ic]\d+$/.test(TM.key)))TM=null;
 function done(d){const x=day(d),c=ld("d:"+iso(d)),m=ld("k:"+iso(d));return x.b.map((r,i)=>i<x.n0?c.includes(i):m.includes(r[2]))}
 const LEAVE=4;
 const lv=d=>ln("l:"+iso(d))=="1";
@@ -104,13 +110,14 @@ function sn(k,v){if(k=="theme"){try{localStorage.setItem(k,v)}catch(e){}}else pu
 const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const TH=["auto","light","dark"];let th=ln("theme")||"auto";
 function applyTheme(){const r=document.documentElement;if(th=="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",th)}
-function backup(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^([dgnlk]:|c$|p$|cfg$)/.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return JSON.stringify(o)}
-function restore(txt){try{const o=JSON.parse(txt);let n=0;for(const k in o)if(/^([dgnlk]:[\d-]+|c|p|cfg)$/.test(k)&&typeof o[k]=="string"){try{put(k,o[k]);n++}catch(e){}}return n}catch(e){return-1}}
+function backup(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^((?:[dgnlk]|tt):|c$|p$|cfg$)/.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return JSON.stringify(o)}
+function restore(txt){try{const o=JSON.parse(txt);let n=0;for(const k in o)if(/^((?:[dgnlk]|tt):[\d-]+|c|p|cfg)$/.test(k)&&typeof o[k]=="string"){try{put(k,o[k]);n++}catch(e){}}return n}catch(e){return-1}}
 function stats(){const last=Math.min(ti,N-1);let best=0,run=0,cd=0,el=0;
 for(let i=0;i<=last;i++){const d=at(i);if(lv(d)||!day(d).b.length)continue;const o=ok(d);if(i==ti&&!o)continue;el++;if(o){cd++;run++;best=Math.max(best,run)}else run=0}
 return{cur:run,best,rate:el?Math.round(100*cd/el):0,left:Math.max(0,(CE>=0?CE:N-1)-ti)}}
 const stat=(v,l)=>"<div><b>"+v+"</b><span>"+l+"</span></div>";
 function render(){
+  document.getElementById("tm").hidden=!!(FB&&!user);
   if(FB&&!user){document.getElementById("app").innerHTML='<header class="hd"><b class="lg">plan.sh</b></header><p>Track your daily targets, keep a streak and compete with friends.</p>'+(ready?'<section class="pn" id="soc">'+social()+'</section>':'<p class="mut">Loading…</p>');return}
   if(!S){document.getElementById("app").innerHTML='<header class="hd"><b class="lg">plan.sh</b><div class="tb"><button data-th="1" aria-label="Theme">'+th+'</button></div></header><section class="pn"><div class="pt">start</div><div class="mut sm">Nothing here yet. Pick a start date (and an optional checkpoint date), then build or import your plan below.</div>'+tl()+'</section><section class="pn">'+planner()+'</section>'+bkp()+'<section class="pn" id="soc">'+social()+'</section>';return}
   const base0=Math.min(Math.max(ti,0),N-1),s=stats(),d=at(sel),x=day(d),n=x.b.length;
@@ -130,7 +137,8 @@ function render(){
     const dd=at(j);
     wb+='<div><div class="b'+(lv(dd)?" lv":ok(dd)?" k":"")+'"><i style="height:'+Math.round(ratio(dd)*100)+'%"></i></div>'+dd.toLocaleDateString("en-IN",{weekday:"narrow"})+"</div>";
   }
-  const rows=x.b.map((r,i)=>'<label class="r'+(i<x.core?" core":"")+'"><input type="checkbox" data-i="'+i+'"'+(m[i]?" checked":"")+'><span class="t">'+r[0]+'</span><span class="h">'+r[1]+"</span></label>").join("");
+  const rk=i=>i<x.n0?"i"+i:"c"+x.b[i][2],lt=js("tt:"+iso(d),{}),on=TM&&TM.date==iso(d)?TM.key:"";
+  const rows=x.b.map((r,i)=>{const k=rk(i),a=k==on,l=lt[k]||0;return '<label class="r'+(i<x.core?" core":"")+'"><input type="checkbox" data-i="'+i+'"'+(m[i]?" checked":"")+'><span class="t">'+r[0]+'</span><span class="h">'+r[1]+(l&&!a?" · "+fl(l):"")+"</span>"+(a?'<b class="tv" id="rt">'+tv()+"</b>":sel==ti&&!m[i]?'<button type="button" class="pl" data-pl="'+k+'" data-ms="'+dm(r)+'" aria-label="Start timer">▶</button>':"")+"</label>"+(a?'<div class="bk rc"><button data-tm="pp" aria-label="Pause or resume timer">'+(TM.startedAt?"pause":"resume")+'</button><button data-tm="rs" aria-label="Reset timer">reset</button>'+(dm(r)?'<button data-tm="md" aria-label="Switch between countdown and stopwatch">'+(TM.mode=="up"?"countdown":"stopwatch")+"</button>":"")+'<button data-tm="dn" aria-label="Finish and tick target">done</button></div>':"")}).join("");
   const goals=x.p.goals.map((t,i)=>'<label class="g"><input type="checkbox" data-g="'+i+'"'+(g.includes(i)?" checked":"")+'><span class="t">'+t+"</span></label>").join("");
   const mp=Object.keys(P).map(k=>{const t=P[k].goals.length,m=ld("g:"+k).filter(v=>v<t).length;return '<div class="mp"><span>'+P[k].n.slice(0,3)+'</span><div class="bar"><i style="width:'+Math.round(100*m/(t||1))+'%"></i></div><span>'+m+"/"+t+"</span></div>"}).join("");
   document.getElementById("app").innerHTML=
@@ -148,7 +156,7 @@ function render(){
 document.addEventListener("change",e=>{
   const t=e.target,d=at(sel);let k,i;
   if(t.dataset.note!==undefined){sn("n:"+iso(d),t.value.trim());return}
-  if(t.dataset.i!==undefined){k="d:"+iso(d);i=+t.dataset.i;const x=day(d);if(i>=x.n0){k="k:"+iso(d);i=x.b[i][2]}}
+  if(t.dataset.i!==undefined){k="d:"+iso(d);i=+t.dataset.i;const x=day(d);if(i>=x.n0){k="k:"+iso(d);i=x.b[i][2]}if(t.checked&&TM&&TM.date==iso(d)&&TM.key==(k[0]=="d"?"i":"c")+i)fin()}
   else if(t.dataset.g!==undefined){k="g:"+mk(d);i=+t.dataset.g}
   else return;
   let c=ld(k);c=t.checked?[...new Set([...c,i])]:c.filter(v=>v!==i);sv(k,c);render();
@@ -185,7 +193,7 @@ unsub.push(F.onSnapshot(F.doc(F.db,"users",user.uid),{includeMetadataChanges:tru
  const kv=(snap.data()||{}).kv||{},t=js("ts",{});let changed=false;
  for(const k in kv)if(kv[k].t>(t[k]||0)){try{localStorage.setItem(k,kv[k].v)}catch(e){}t[k]=kv[k].t;changed=true}
  try{localStorage.setItem("ts",JSON.stringify(t))}catch(e){}
- if(!snap.metadata.fromCache){const up={};for(const k in t)if(!kv[k]||t[k]>kv[k].t)up[k]={v:ln(k),t:t[k]};if(Object.keys(up).length)push(up);else share()}
+ if(!snap.metadata.fromCache){const up={};Object.keys(localStorage).filter(k=>/^((?:[dgnlk]|tt):[\d-]+|c|p|cfg)$/.test(k)).forEach(k=>{if(!t[k])t[k]=Date.now();if(!kv[k]||t[k]>kv[k].t)up[k]={v:ln(k),t:t[k]}});try{localStorage.setItem("ts",JSON.stringify(t))}catch(e){}if(Object.keys(up).length)push(up);else share();status="Synced "+new Date().toLocaleTimeString();paint()}
  if(changed)setup();if(changed&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()},fail));
 const r=ln("room");if(r)unsub.push(F.onSnapshot(F.collection(F.db,"rooms",r,"members"),q=>{board=q.docs.map(d=>d.data());paint()},fail))}
 async function start(){if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
@@ -193,7 +201,7 @@ if(!FB)return;try{const u="https://www.gstatic.com/firebasejs/13.5.1/firebase-";
 const[A,U,S]=await Promise.all(["app","auth","firestore"].map(n=>import(u+n+".js")));
 const app=A.initializeApp(FB);F={app,...U,...S,auth:U.getAuth(app),db:S.initializeFirestore(app,{localCache:S.persistentLocalCache()})};
 U.onAuthStateChanged(F.auth,x=>{
- if(x){const o=ln("owner");if(o&&o!=x.uid){Object.keys(localStorage).filter(k=>/^([dgnlk]:|c$|p$|cfg$|ts$|room$)/.test(k)).forEach(k=>localStorage.removeItem(k))}localStorage.setItem("owner",x.uid)}
+ if(x){const o=ln("owner");if(o&&o!=x.uid){Object.keys(localStorage).filter(k=>/^((?:[dgnlk]|tt):|c$|p$|cfg$|ts$|room$|tm$)/.test(k)).forEach(k=>localStorage.removeItem(k));TM=null;loop()}localStorage.setItem("owner",x.uid)}
  user=x;ready=true;watch();render()})}catch(e){ready=true;status="Could not load sign-in. Check your connection and reload.";render()}}
 addEventListener("online",paint);addEventListener("offline",paint);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a],[data-rm]");if(!b||b.disabled)return;const a=b.dataset.a,d=at(sel),today=iso(at(Math.max(ti,0)));
@@ -235,7 +243,34 @@ el.addEventListener("click",e=>{const a=e.target.dataset.t;if(!a)return;
 if(a=="go"){if(iv)stop();else{end=Date.now()+rem*1000;iv=setInterval(()=>{rem=Math.max(0,Math.round((end-Date.now())/1000));document.getElementById("tv").textContent=f();document.title=f()+" · "+T;if(!rem){stop();document.title="done · "+T;try{navigator.vibrate([300,100,300])}catch(x){}draw()}},500)}}
 else if(a=="m"){stop();mi=(mi+1)%M.length;rem=M[mi]*60}
 else{stop();rem=M[mi]*60;document.title=T}draw()});draw()})();
-setup();applyTheme();render();start();
+/* per-target timer. State in localStorage "tm" (not synced); logged seconds in tt:<date> (synced via put) */
+const fm=ms=>{const s=Math.floor(ms/1e3),h=Math.floor(s/3600);return(h?h+":":"")+pad(Math.floor(s/60)%60)+":"+pad(s%60)};
+const fl=s=>s<60?s+"s":s<3600?Math.floor(s/60)+"m":Math.floor(s/3600)+"h"+pad(Math.floor(s%3600/60))+"m";
+const dm=r=>{const q=/^(\d+(?:\.\d+)?)(?:–\d+(?:\.\d+)?)?(h|m)$/.exec(r[1]);return q?Math.round(q[1]*(q[2]=="h"?36e5:6e4)):0};
+const ses=()=>TM.accumulatedMs+(TM.startedAt?Date.now()-TM.startedAt:0);
+const lg=(dt,k)=>js("tt:"+dt,{})[k]||0;
+const tv=()=>{const e=lg(TM.date,TM.key)*1e3+ses();return fm(TM.mode=="down"?Math.ceil(Math.max(0,TM.targetMs-e)/1e3)*1e3:e)};
+const svT=()=>{try{TM?localStorage.setItem("tm",JSON.stringify(TM)):localStorage.removeItem("tm")}catch(e){}};
+const loop=()=>{clearInterval(iv);iv=TM&&TM.startedAt?setInterval(upd,500):0};
+function fin(){if(!TM)return;const o=js("tt:"+TM.date,{}),n=(o[TM.key]||0)+Math.round(ses()/1e3);if(n>0){o[TM.key]=n;put("tt:"+TM.date,JSON.stringify(o))}TM=null;svT();loop();document.title=T0}
+function tick(dt,key){const k=(key[0]=="i"?"d:":"k:")+dt;sv(k,[...new Set([...ld(k),+key.slice(1)])])}
+function ping(){try{navigator.vibrate([300,100,300])}catch(x){}try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.start();o.stop(a.currentTime+.4)}catch(x){}
+ try{navigator.serviceWorker.ready.then(r=>r.showNotification("plan.sh",{body:"Timer done. Target ticked."})).catch(()=>{})}catch(x){}document.title="done · "+T0}
+function upd(){if(!TM)return;if(TM.mode=="down"&&lg(TM.date,TM.key)*1e3+ses()>=TM.targetMs){const dt=TM.date,k=TM.key;fin();tick(dt,k);ping();render();return}
+ const s=tv(),n=document.getElementById("rt");if(n)n.textContent=s;document.title=s+" · "+T0}
+function go(key,ms){const dt=iso(at(sel));if(TM&&(TM.date!=dt||TM.key!=key))fin();
+ if(!TM)TM={date:dt,key,startedAt:0,accumulatedMs:0,mode:ms&&lg(dt,key)*1e3<ms?"down":"up",targetMs:ms};
+ TM.startedAt=TM.startedAt||Date.now();svT();loop();render();upd();try{if(Notification.permission=="default")Notification.requestPermission()}catch(x){}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pl],[data-tm]");if(!b)return;
+ if(b.dataset.pl)return go(b.dataset.pl,+b.dataset.ms);
+ const a=b.dataset.tm;if(!TM)return;
+ if(a=="pp"){if(TM.startedAt){TM.accumulatedMs=ses();TM.startedAt=0}else TM.startedAt=Date.now()}
+ else if(a=="md"){if(TM.mode=="up"&&lg(TM.date,TM.key)*1e3+ses()>=TM.targetMs)return;TM.mode=TM.mode=="up"?"down":"up"}
+ else if(a=="rs"){if(!confirm("Reset this timer and its logged time?"))return;const o=js("tt:"+TM.date,{});delete o[TM.key];put("tt:"+TM.date,JSON.stringify(o));TM.accumulatedMs=0;TM.startedAt=0}
+ else if(a=="dn"){const dt=TM.date,k=TM.key;fin();tick(dt,k)}
+ svT();loop();render();upd()});
+document.addEventListener("visibilitychange",upd);
+setup();applyTheme();render();loop();upd();start();
 </script>
 
 </body></html>
