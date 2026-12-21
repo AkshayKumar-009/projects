@@ -1,0 +1,205 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<title>plan.sh</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Terminal-style daily plan dashboard for 21 Dec 2026 to 30 Apr 2027. Has a commit-graph style heatmap of every day, streak and best streak, core completion rate, hours done, a seven-day bar view, today’s checklist with a daily note, monthly goal progress, theme toggle and a copy/restore backup. Similar to a habit tracker or contribution graph.">
+<style>
+:root{--bg:#efe9d8;--fg:#1b1a15;--mut:#6e6959;--line:#cfc7b0;--pan:#f7f2e4;--acc:#b45f00;--l0:#e0d8c0;--l1:#efcf86;--l2:#e3a73a;--l3:#c47a0c;--l4:#8f4a00;--miss:#c9604f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0d0b;--fg:#e6e1d0;--mut:#8c8775;--line:#2a2923;--pan:#13130f;--acc:#ffb000;--l0:#1b1a15;--l1:#3a2e10;--l2:#7a5a10;--l3:#c48a08;--l4:#ffb000;--miss:#8a3027}}
+:root[data-theme="dark"]{--bg:#0d0d0b;--fg:#e6e1d0;--mut:#8c8775;--line:#2a2923;--pan:#13130f;--acc:#ffb000;--l0:#1b1a15;--l1:#3a2e10;--l2:#7a5a10;--l3:#c48a08;--l4:#ffb000;--miss:#8a3027}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 ui-monospace,"JetBrains Mono","Fira Code",Menlo,Consolas,monospace}
+main{max-width:600px;margin:0 auto;padding-block:14px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mut{color:var(--mut)}.sm{font-size:12px}
+.hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.lg{font-size:18px;color:var(--acc)}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.st div{border:1px solid var(--line);background:var(--pan);padding:10px 8px}
+.st b{display:block;font-size:28px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.st span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.pn{border:1px solid var(--line);background:var(--pan);padding:12px;margin-bottom:12px}
+.pt{font-size:11px;color:var(--mut);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.pt::before{content:"▌";color:var(--acc);margin-right:6px}
+.dh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.dh>div{flex:1}
+.dh button{background:none;border:1px solid var(--line);color:var(--fg);width:42px;height:42px;font:inherit;font-size:20px}
+.dh button:disabled{opacity:.3}
+.msg{font-size:12px;color:var(--mut);margin-bottom:10px;border-left:2px solid var(--acc);padding-left:8px}
+.r{display:flex;align-items:center;gap:12px;padding:12px 8px;border-top:1px solid var(--line);border-left:3px solid transparent}
+.r.core{border-left-color:var(--acc)}
+.r .t{flex:1}
+.r .h{color:var(--mut);font-size:12px;white-space:nowrap}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:1.5px solid var(--mut);background:none;margin:0;flex:none;position:relative}
+input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}
+input[type=checkbox]:checked::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+input:checked~.t{text-decoration:line-through;opacity:.5}
+.ml,.hm{display:grid;gap:3px}
+.ml{grid-template-columns:repeat(19,1fr);font-size:10px;color:var(--mut);margin-bottom:3px}
+.hm{grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:1fr}
+.c{aspect-ratio:1;border:0;padding:0;border-radius:2px;position:relative;background:var(--l0)}
+.l0{background:var(--l0)}.l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+.lf{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.m{box-shadow:inset 0 0 0 1px var(--miss)}
+.k::after{content:"";position:absolute;inset:34%;background:var(--bg);border-radius:50%;opacity:.75}
+.t0{outline:2px solid var(--fg);outline-offset:1px}
+.s{outline:2px solid var(--acc);outline-offset:2px}
+.lgd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:11px;color:var(--mut)}
+.sw{width:11px;height:11px;border-radius:2px;display:inline-block;position:relative}
+.sp{flex:1}
+.wk{display:flex;gap:8px}
+.wk>div{flex:1;text-align:center;font-size:11px;color:var(--mut)}
+.b{height:64px;background:var(--l0);display:flex;align-items:flex-end;margin-bottom:4px}
+.b i{display:block;width:100%;background:var(--l3)}
+.b.k i{background:var(--l4)}
+.g{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.g .t{flex:1}
+.mp{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:8px}
+.mp span:first-child{width:28px;color:var(--mut)}
+.bar{flex:1;height:8px;background:var(--l0)}
+.bar i{display:block;height:100%;background:var(--acc)}
+.ft{font-size:11px;color:var(--mut);margin-top:6px}
+@media(max-width:440px){.st b{font-size:22px}.st span{font-size:9px}}
+.tb{display:flex;gap:6px;align-items:center}
+.tb button,.bk button{background:none;border:1px solid var(--line);color:var(--fg);font:inherit;font-size:12px;padding:6px 10px;min-height:34px}
+.tb button:focus-visible,.bk button:focus-visible,.dh button:focus-visible,.c:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tj{margin-left:auto}
+textarea{width:100%;box-sizing:border-box;background:var(--bg);color:var(--fg);border:1px solid var(--line);font:inherit;font-size:13px;padding:8px;resize:vertical;min-height:64px}
+.bk{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.bk textarea{min-height:56px;font-size:11px}
+.c.lv,.b.lv{background:repeating-linear-gradient(135deg,var(--l0) 0 3px,var(--line) 3px 6px)}
+.bk input{flex:1;min-width:150px;background:var(--bg);color:var(--fg);border:1px solid var(--line);font:inherit;padding:6px}.bk button:disabled{opacity:.4}
+.hrs{font-variant-numeric:tabular-nums}
+</style>
+<main id="app"></main>
+<script>
+let P={};
+const S=new Date(2026,11,21),N=131,DAY=864e5;
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const mk=d=>iso(d).slice(0,7);
+const at=i=>{const d=new Date(S);d.setDate(d.getDate()+i);return d};
+const t0=new Date();t0.setHours(0,0,0,0);
+const ti=Math.round((t0-S)/DAY);
+let sel=Math.min(Math.max(ti,0),N-1);
+function ld(k){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return[]}}
+function sv(k,v){put(k,JSON.stringify(v))}
+function day(d){P=js("p",{});const p=P[mk(d)]||{n:d.toLocaleDateString("en-IN",{month:"short",year:"numeric"}),all:[],goals:[]},w=d.getDay(),k=iso(d);const we=p.wk?[p.wk[0]].concat(p.nd?[]:[p.wk[1]]):[];
+const base=p.all||(w==6?p.sa.concat(we):w==0?p.su.concat(we):p.wk);
+const cu=js("c",[]).filter(c=>k>=c.from&&(!c.to||k<=c.to));
+const b=base.concat(cu.map(c=>[esc(c.t),"mine",c.id]));return{p,b,n0:base.length,core:b.length}}
+const js=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
+function done(d){const x=day(d),c=ld("d:"+iso(d)),m=ld("k:"+iso(d));return x.b.map((r,i)=>i<x.n0?c.includes(i):m.includes(r[2]))}
+const LEAVE=4;
+const lv=d=>ln("l:"+iso(d))=="1";
+const lused=d=>{let n=0;for(let i=0;i<N;i++){const e=at(i);if(mk(e)==mk(d)&&lv(e))n++}return n};
+const need=n=>Math.ceil(n*.6);
+function ok(d){const a=done(d);return a.length>0&&a.filter(Boolean).length>=need(a.length)}
+function ratio(d){const a=done(d);return a.length?a.filter(Boolean).length/a.length:0}
+function lvl(i){if(i>ti)return-1;const r=ratio(at(i));return r==0?0:r>=1?4:r>=.67?3:r>=.34?2:1}
+const hv=r=>{const m=/^(\d+(?:\.\d+)?)(?:–\d+(?:\.\d+)?)?h$/.exec(r[1]);return m?+m[1]:0};
+const fh=v=>(Math.round(v*10)/10)+"h";
+function hrs(d){const x=day(d),c=ld("d:"+iso(d));let t=0,a=0;const m=done(d);x.b.forEach((r,i)=>{const h=hv(r);t+=h;if(m[i])a+=h});return[a,t]}
+function ln(k){try{return localStorage.getItem(k)||""}catch(e){return""}}
+function sn(k,v){if(k=="theme"){try{localStorage.setItem(k,v)}catch(e){}}else put(k,v)}
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const TH=["auto","light","dark"];let th=ln("theme")||"auto";
+function applyTheme(){const r=document.documentElement;if(th=="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",th)}
+function backup(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^([dgnlk]:|c$|p$)/.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return JSON.stringify(o)}
+function restore(txt){try{const o=JSON.parse(txt);let n=0;for(const k in o)if(/^([dgnlk]:[\d-]+|c|p)$/.test(k)&&typeof o[k]=="string"){try{put(k,o[k]);n++}catch(e){}}return n}catch(e){return-1}}
+function stats(){const last=Math.min(ti,N-1);let best=0,run=0,cd=0,el=0;
+for(let i=0;i<=last;i++){const d=at(i);if(lv(d)||!day(d).b.length)continue;const o=ok(d);if(i==ti&&!o)continue;el++;if(o){cd++;run++;best=Math.max(best,run)}else run=0}
+return{cur:run,best,rate:el?Math.round(100*cd/el):0,left:Math.max(0,N-1-ti)}}
+const stat=(v,l)=>"<div><b>"+v+"</b><span>"+l+"</span></div>";
+function render(){
+  const base0=Math.min(Math.max(ti,0),N-1),s=stats(),d=at(sel),x=day(d),n=x.b.length;
+  const m=done(d),nd=m.filter(Boolean).length,off=lv(d),left=LEAVE-lused(d);
+  const gk="g:"+mk(d),g=ld(gk).filter(v=>v<x.p.goals.length);
+  const hh=hrs(d),wkh=(()=>{let a=0,b0=Math.min(Math.max(ti,0),N-1);for(let j=b0-6;j<=b0;j++)if(j>=0)a+=hrs(at(j))[0];return a})();
+  const dn=Math.min(Math.max(ti+1,0),N);
+  const tag=sel==ti?" · today":sel>ti?" · upcoming":"";
+  const msg=!n?"No targets yet. Add one below.":off?"Leave day. Your streak is paused.":sel>ti?"Upcoming day.":nd==n?"All done.":nd>=need(n)?"Day counted. Streak safe.":(need(n)-nd)+" more to count the day ("+need(n)+" of "+n+").";
+  let ml="";[[0,"D"],[11,"J"],[42,"F"],[70,"M"],[101,"A"]].forEach(a=>{ml+='<span style="grid-column:'+(Math.floor(a[0]/7)+1)+'">'+a[1]+"</span>"});
+  let h="";
+  for(let i=0;i<N;i++){const l=lvl(i),dd=at(i);
+    h+='<button class="c '+(l<0?"lf":"l"+l)+(i<ti&&l==0&&!lv(dd)&&day(dd).b.length?" m":"")+(lv(dd)?" lv":l>=0&&ok(dd)?" k":"")+(i==ti?" t0":"")+(i==sel?" s":"")+'" data-d="'+i+'" title="'+iso(dd)+'" aria-label="'+iso(dd)+'"></button>';}
+  const base=Math.min(Math.max(ti,0),N-1);let wb="";
+  for(let j=base-6;j<=base;j++){
+    if(j<0){wb+='<div><div class="b"></div>·</div>';continue}
+    const dd=at(j);
+    wb+='<div><div class="b'+(lv(dd)?" lv":ok(dd)?" k":"")+'"><i style="height:'+Math.round(ratio(dd)*100)+'%"></i></div>'+dd.toLocaleDateString("en-IN",{weekday:"narrow"})+"</div>";
+  }
+  const rows=x.b.map((r,i)=>'<label class="r'+(i<x.core?" core":"")+'"><input type="checkbox" data-i="'+i+'"'+(m[i]?" checked":"")+'><span class="t">'+r[0]+'</span><span class="h">'+r[1]+"</span></label>").join("");
+  const goals=x.p.goals.map((t,i)=>'<label class="g"><input type="checkbox" data-g="'+i+'"'+(g.includes(i)?" checked":"")+'><span class="t">'+t+"</span></label>").join("");
+  const mp=Object.keys(P).map(k=>{const t=P[k].goals.length,m=ld("g:"+k).filter(v=>v<t).length;return '<div class="mp"><span>'+P[k].n.slice(0,3)+'</span><div class="bar"><i style="width:'+Math.round(100*m/t)+'%"></i></div><span>'+m+"/"+t+"</span></div>"}).join("");
+  document.getElementById("app").innerHTML=
+  '<header class="hd"><div><b class="lg">plan.sh</b> <span class="mut sm">dec 26 → apr 27</span></div><div class="tb"><span class="mut sm">day '+dn+"/"+N+'</span><button data-th="1" aria-label="Theme">'+th+"</button></div></header>"+
+  '<section class="st">'+stat(s.cur,"streak")+stat(s.best,"best")+stat(s.rate+"%","rate")+stat(s.left,"days left")+"</section>"+
+  '<section class="pn"><div class="dh"><button data-n="-1"'+(sel<=0?" disabled":"")+' aria-label="Previous day">‹</button><div><b>'+d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"})+'</b><div class="mut sm">'+x.p.n+tag+' · '+nd+"/"+n+' · <span class="hrs">'+fh(hh[0])+"/"+fh(hh[1])+'</span></div></div><button data-n="1"'+(sel>=N-1?" disabled":"")+' aria-label="Next day">›</button></div><div class="msg">'+msg+"</div>"+rows+'<div class="bk"><input id="nt" placeholder="Add your own daily target" maxlength="80" aria-label="New target"><button data-a="add">Add target</button><button data-a="leave"'+(!off&&(left<=0||sel<ti-1)?" disabled":"")+'>'+(off?"Cancel leave":"Take leave ("+left+" left this month)")+'</button></div>'+js("c",[]).filter(c=>!c.to||c.to>=iso(d)).map(c=>'<div class="bk"><button data-rm="'+c.id+'">Remove “'+esc(c.t)+'”</button></div>').join("")+(sel!=base0?'<div class="bk"><button data-n="today">jump to today</button></div>':"")+'<div class="pt" style="margin-top:14px">note</div><textarea id="note" data-note="1" rows="2" placeholder="what got done, what blocked you">'+esc(ln("n:"+iso(d)))+"</textarea></section>"+
+  '<section class="pn"><div class="pt">activity</div><div class="ml">'+ml+'</div><div class="hm">'+h+'</div><div class="lgd"><span>less</span><i class="sw l0"></i><i class="sw l1"></i><i class="sw l2"></i><i class="sw l3"></i><i class="sw l4"></i><span>more</span><span class="sp"></span><span><i class="sw l4 k"></i> counted</span><span><i class="sw l0 m"></i> missed</span></div></section>'+
+  '<section class="pn"><div class="pt">last 7 days · <span class="hrs">'+fh(wkh)+' done</span></div><div class="wk">'+wb+"</div></section>"+
+  '<section class="pn"><div class="pt">goals · '+x.p.n.slice(0,3)+"</div>"+goals+'<div class="pt" style="margin-top:16px">all months</div>'+mp+"</section>"+
+  '<section class="pn" id="soc">'+social()+'</section>'+
+  '<section class="pn"><div class="pt">backup</div><div class="mut sm">Without sign-in, progress stays in this browser. Copy a backup to keep it safe, paste it here to restore on another device.</div><div class="bk"><button data-bk="copy">copy backup</button><button data-bk="load">restore from box</button></div><textarea id="bkbox" class="bkbox" placeholder="paste backup here" aria-label="Backup text"></textarea><div class="ft" id="bkmsg"></div></section>'+
+  '<div class="ft">Streak = days with at least 60% of lines ticked. Leave days (4 a month, from yesterday onward) are skipped.</div>';
+}
+document.addEventListener("change",e=>{
+  const t=e.target,d=at(sel);let k,i;
+  if(t.dataset.note!==undefined){sn("n:"+iso(d),t.value.trim());return}
+  if(t.dataset.i!==undefined){k="d:"+iso(d);i=+t.dataset.i;const x=day(d);if(i>=x.n0){k="k:"+iso(d);i=x.b[i][2]}}
+  else if(t.dataset.g!==undefined){k="g:"+mk(d);i=+t.dataset.g}
+  else return;
+  let c=ld(k);c=t.checked?[...new Set([...c,i])]:c.filter(v=>v!==i);sv(k,c);render();
+});
+document.addEventListener("click",e=>{
+  const bt=e.target.closest("[data-th],[data-bk]");
+  if(bt&&bt.dataset.th){th=TH[(TH.indexOf(th)+1)%3];sn("theme",th=="auto"?"":th);applyTheme();render();return}
+  if(bt&&bt.dataset.bk){const bx=document.getElementById("bkbox"),mg=document.getElementById("bkmsg");
+    if(bt.dataset.bk=="copy"){bx.value=backup();bx.select();let p;try{p=navigator.clipboard.writeText(bx.value)}catch(er){}
+      Promise.resolve(p).then(()=>{mg.textContent="copied. keep it somewhere safe."},()=>{mg.textContent="select the text above and copy it."})}
+    else{const n=restore(bx.value);if(n<0)mg.textContent="that does not look like a backup.";else{render();document.getElementById("bkmsg").textContent="restored "+n+" entries."}}
+    return}
+  const b=e.target.closest("[data-d],[data-n]");if(!b)return;
+  if(b.dataset.d!==undefined)sel=+b.dataset.d;
+  else if(b.dataset.n=="today")sel=Math.min(Math.max(ti,0),N-1);
+  else sel=Math.min(Math.max(sel+ +b.dataset.n,0),N-1);
+  render();
+});
+document.addEventListener("keydown",e=>{if(/TEXTAREA|INPUT/.test(e.target.tagName))return;const k=e.key=="ArrowLeft"?-1:e.key=="ArrowRight"?1:0;if(k){sel=Math.min(Math.max(sel+k,0),N-1);render()}});
+/* Paste your Firebase web config here to turn on Google sign-in */
+const FB={apiKey:"AIzaSyDvdOAj5SSfJOKCpdSPIodwLZLsPZ_yJ8Y",authDomain:"dasshh.firebaseapp.com",projectId:"dasshh",storageBucket:"dasshh.firebasestorage.app",messagingSenderId:"199702407570",appId:"1:199702407570:web:63bd44b5e8cb654ca2394b"};
+let F=null,user=null,board=[],unsub=[],status="",remote={};
+function put(k,v){try{localStorage.setItem(k,v);const t=js("ts",{});t[k]=Date.now();localStorage.setItem("ts",JSON.stringify(t));push({[k]:{v,t:t[k]}})}catch(e){}}
+const fail=e=>{status="Sync problem: "+(e.code||e.message);paint()};
+function push(kv){if(!user)return;F.setDoc(F.doc(F.db,"users",user.uid),{kv},{merge:true}).catch(fail);share()}
+function share(){const r=ln("room");if(!user||!r)return;const s=stats();F.setDoc(F.doc(F.db,"rooms",r,"members",user.uid),{name:user.displayName||"Friend",cur:s.cur,best:s.best,rate:s.rate}).catch(fail)}
+function paint(){const e=document.getElementById("soc");if(e&&!e.contains(document.activeElement))e.innerHTML=social()}
+function social(){const h='<div class="pt">friends</div>';
+if(!FB)return h+'<div class="mut sm">Local mode. Add your Firebase config to turn on sign-in and the leaderboard.</div>';
+if(!user)return h+'<div class="bk"><button data-a="in">Sign in with Google</button></div><div class="mut sm">'+esc(status)+'</div>';
+return h+'<div class="bk"><input id="room" placeholder="Group code (6+ characters)" value="'+esc(ln("room")).replace(/"/g,"")+'"><button data-a="join">Join group</button><button data-a="out">Sign out</button></div>'+board.slice().sort((a,b)=>b.cur-a.cur||b.rate-a.rate).map((m,i)=>'<div class="g"><span>'+(i+1)+'</span><span class="t">'+esc(String(m.name))+'</span><span class="sm">'+(+m.cur)+' streak, '+(+m.rate)+'%</span></div>').join("")+'<div class="mut sm">'+esc(status||(navigator.onLine?"Online":"Offline. Changes upload when you reconnect."))+'</div>'}
+function watch(){unsub.forEach(u=>u());unsub=[];board=[];if(!user)return;
+unsub.push(F.onSnapshot(F.doc(F.db,"users",user.uid),{includeMetadataChanges:true},snap=>{
+ const kv=(snap.data()||{}).kv||{},t=js("ts",{});let changed=false;
+ for(const k in kv)if(kv[k].t>(t[k]||0)){try{localStorage.setItem(k,kv[k].v)}catch(e){}t[k]=kv[k].t;changed=true}
+ try{localStorage.setItem("ts",JSON.stringify(t))}catch(e){}
+ if(!snap.metadata.fromCache){const up={};for(const k in t)if(!kv[k]||t[k]>kv[k].t)up[k]={v:ln(k),t:t[k]};if(Object.keys(up).length)push(up);else share()}
+ if(changed&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()},fail));
+const r=ln("room");if(r)unsub.push(F.onSnapshot(F.collection(F.db,"rooms",r,"members"),q=>{board=q.docs.map(d=>d.data());paint()},fail))}
+async function start(){if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(!FB)return;try{const u="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+const[A,U,S]=await Promise.all(["app","auth","firestore"].map(n=>import(u+n+".js")));
+const app=A.initializeApp(FB);F={...U,...S,auth:U.getAuth(app),db:S.initializeFirestore(app,{localCache:S.persistentLocalCache()})};
+U.onAuthStateChanged(F.auth,x=>{
+ if(x){const o=ln("owner");if(o&&o!=x.uid){Object.keys(localStorage).filter(k=>/^([dgnlk]:|c$|p$|ts$|room$)/.test(k)).forEach(k=>localStorage.removeItem(k))}localStorage.setItem("owner",x.uid)}
+ user=x;watch();render()})}catch(e){fail(e)}}
+addEventListener("online",paint);addEventListener("offline",paint);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a],[data-rm]");if(!b||b.disabled)return;const a=b.dataset.a,d=at(sel),today=iso(at(Math.max(ti,0)));
+if(b.dataset.rm){sv("c",js("c",[]).map(c=>c.id==b.dataset.rm?{...c,to:iso(new Date(t0-DAY))}:c));render()}
+else if(a=="add"){const v=document.getElementById("nt").value.trim();if(v){sv("c",js("c",[]).concat({id:Date.now(),t:v,from:today}));render()}}
+else if(a=="leave"){put("l:"+iso(d),lv(d)?"":"1");render()}
+else if(a=="in")F.signInWithPopup(F.auth,new F.GoogleAuthProvider()).catch(fail);
+else if(a=="out")F.signOut(F.auth);
+else if(a=="join"){const v=document.getElementById("room").value.trim().toLowerCase();if(!/^[a-z0-9-]{6,40}$/.test(v)){status="Use 6 to 40 letters, numbers or dashes.";b.blur();paint();return}try{localStorage.setItem("room",v)}catch(er){}status="";watch();share();b.blur();paint()}});
+
+applyTheme();render();start();
+</script>
+
+</body></html>

@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+*.keystore
+*.jks
+.dev.vars
+.env
+android/
+*.apk
+*.aab
