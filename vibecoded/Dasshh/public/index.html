@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel=manifest href=manifest.json><meta name=theme-color content="#b45f00"></head><body>
 <title>plan.sh</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="claude:search" content="Terminal-style daily plan dashboard for 21 Dec 2026 to 30 Apr 2027. Has a commit-graph style heatmap of every day, streak and best streak, core completion rate, hours done, a seven-day bar view, today’s checklist with a daily note, monthly goal progress, theme toggle and a copy/restore backup. Similar to a habit tracker or contribution graph.">
@@ -67,8 +67,8 @@ textarea{width:100%;box-sizing:border-box;background:var(--bg);color:var(--fg);b
 .c.lv,.b.lv{background:repeating-linear-gradient(135deg,var(--l0) 0 3px,var(--line) 3px 6px)}
 .bk input{flex:1;min-width:150px;background:var(--bg);color:var(--fg);border:1px solid var(--line);font:inherit;padding:6px}.bk button:disabled{opacity:.4}
 .hrs{font-variant-numeric:tabular-nums}
-</style>
-<main id="app"></main>
+.tmr{position:fixed;right:12px;bottom:12px;display:flex;gap:6px;align-items:center;background:var(--pan);border:1px solid var(--line);padding:6px 8px;font-size:13px;z-index:9}.tmr button{background:none;border:1px solid var(--line);color:var(--fg);font:inherit;font-size:12px;padding:6px 8px;min-height:34px}.tmr b{font-size:18px;color:var(--acc);font-variant-numeric:tabular-nums;min-width:52px}</style>
+<main id="app"></main><div id="tm" class="tmr"></div>
 <script>
 let P={};
 let S=null,N=0,ti=0,sel=0,CE=-1;const DAY=864e5;
@@ -227,6 +227,14 @@ if(a=="copy"){navigator.clipboard.writeText(prompt_()).then(()=>{pmsg="Copied. P
 if(a=="export"){const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([JSON.stringify(js("p",{}),null,1)],{type:"application/json"}));l.download="plan.json";l.click();return}
 try{let o=parse(draft);if(typeof o.p=="string")o=JSON.parse(o.p);const p=clean(o);if(!/"(nd|raw)"/.test(draft)&&!confirm("Replace these months in your plan?"))return;if(!/"nd"/.test(draft))for(const k in p)p[k].raw=1;put("p",JSON.stringify({...js("p",{}),...p}));setup();pmsg=S?"Plan applied.":"Plan saved. Now set a start date above and press Start."}catch(er){pmsg="That is not a valid plan: "+er.message}render()});
 
+(()=>{const el=document.getElementById("tm"),M=[25,45,60,15];let mi=0,rem=M[0]*60,iv=0,end=0;const T=document.title;
+const f=()=>pad(Math.floor(rem/60))+":"+pad(rem%60);
+const draw=()=>{el.innerHTML='<b id="tv">'+f()+'</b><button data-t="go">'+(iv?"pause":"start")+'</button><button data-t="m">'+M[mi]+'m</button><button data-t="rs">reset</button>'};
+const stop=()=>{clearInterval(iv);iv=0};
+el.addEventListener("click",e=>{const a=e.target.dataset.t;if(!a)return;
+if(a=="go"){if(iv)stop();else{end=Date.now()+rem*1000;iv=setInterval(()=>{rem=Math.max(0,Math.round((end-Date.now())/1000));document.getElementById("tv").textContent=f();document.title=f()+" · "+T;if(!rem){stop();document.title="done · "+T;try{navigator.vibrate([300,100,300])}catch(x){}draw()}},500)}}
+else if(a=="m"){stop();mi=(mi+1)%M.length;rem=M[mi]*60}
+else{stop();rem=M[mi]*60;document.title=T}draw()});draw()})();
 setup();applyTheme();render();start();
 </script>
 
