@@ -202,7 +202,7 @@ else if(a=="out")F.signOut(F.auth);
 else if(a=="join"){const v=document.getElementById("room").value.trim().toLowerCase();if(!/^[a-z0-9-]{6,40}$/.test(v)){status="Use 6 to 40 letters, numbers or dashes.";b.blur();paint();return}try{localStorage.setItem("room",v)}catch(er){}status="";watch();share();b.blur();paint()}});
 
 /* AI planner. RC = your reCAPTCHA Enterprise site key (App Check) */
-const RC="",MODEL="gemini-helium";
+const RC="",MODEL="gemini-2.5-flash";
 let ask="",draft="",pmsg="",ai=null;
 const prompt_=()=>'Make a study/routine plan. Reply with JSON only: {"YYYY-MM":{"n":"label","wk":[["task","time or hours like 2h"]],"sa":[...],"su":[...],"goals":["..."]}}. wk=weekdays, sa=Saturday, su=Sunday. Only months 2026-12 to 2027-04. Keep it realistic.\nRequest: '+ask;
 function clean(o){const t=v=>String(v).replace(/[<>]/g,"").slice(0,120),rows=a=>(Array.isArray(a)?a:[]).slice(0,15).map(r=>[t(r[0]),t(r[1]||"")]),out={};
