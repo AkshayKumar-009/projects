@@ -71,14 +71,16 @@ textarea{width:100%;box-sizing:border-box;background:var(--bg);color:var(--fg);b
 <main id="app"></main>
 <script>
 let P={};
-const S=new Date(2026,11,21),N=131,DAY=864e5;
+let S=null,N=0,ti=0,sel=0;const DAY=864e5;
 const pad=n=>String(n).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const mk=d=>iso(d).slice(0,7);
 const at=i=>{const d=new Date(S);d.setDate(d.getDate()+i);return d};
 const t0=new Date();t0.setHours(0,0,0,0);
-const ti=Math.round((t0-S)/DAY);
-let sel=Math.min(Math.max(ti,0),N-1);
+function setup(){const c=js("cfg",null);if(c&&/^\d{4}-\d\d-\d\d$/.test(c.s)){const a=c.s.split("-");S=new Date(+a[0],a[1]-1,+a[2]);N=Math.min(400,Math.max(7,+c.n||130));ti=Math.round((t0-S)/DAY);sel=Math.min(Math.max(ti,0),N-1)}else{S=null;N=0;ti=0;sel=0}}
+const fd=d=>d.toLocaleDateString("en",{day:"numeric",month:"short",year:"2-digit"});
+const tl=()=>'<div class="bk"><input id="sd" type="date" value="'+iso(S||new Date())+'" aria-label="Start date"><input id="sn" type="number" min="7" max="400" value="'+(S?N:130)+'" aria-label="Number of days"><button data-a="start">'+(S?"Save timeline":"Start")+'</button></div>';
+const bkp=()=>'<section class="pn"><div class="pt">backup</div><div class="mut sm">Without sign-in, progress stays in this browser. Copy a backup to keep it safe, paste it here to restore on another device.</div><div class="bk"><button data-bk="copy">copy backup</button><button data-bk="load">restore from box</button></div><textarea id="bkbox" class="bkbox" placeholder="paste backup here" aria-label="Backup text"></textarea><div class="ft" id="bkmsg"></div></section>';
 function ld(k){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return[]}}
 function sv(k,v){put(k,JSON.stringify(v))}
 function day(d){P=js("p",{});const p=P[mk(d)]||{n:d.toLocaleDateString("en-IN",{month:"short",year:"numeric"}),all:[],goals:[]},w=d.getDay(),k=iso(d);const we=p.wk&&!p.raw?[p.wk[0]].concat(p.nd?[]:[p.wk[1]]):[];
@@ -102,14 +104,15 @@ function sn(k,v){if(k=="theme"){try{localStorage.setItem(k,v)}catch(e){}}else pu
 const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const TH=["auto","light","dark"];let th=ln("theme")||"auto";
 function applyTheme(){const r=document.documentElement;if(th=="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",th)}
-function backup(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^([dgnlk]:|c$|p$)/.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return JSON.stringify(o)}
-function restore(txt){try{const o=JSON.parse(txt);let n=0;for(const k in o)if(/^([dgnlk]:[\d-]+|c|p)$/.test(k)&&typeof o[k]=="string"){try{put(k,o[k]);n++}catch(e){}}return n}catch(e){return-1}}
+function backup(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^([dgnlk]:|c$|p$|cfg$)/.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return JSON.stringify(o)}
+function restore(txt){try{const o=JSON.parse(txt);let n=0;for(const k in o)if(/^([dgnlk]:[\d-]+|c|p|cfg)$/.test(k)&&typeof o[k]=="string"){try{put(k,o[k]);n++}catch(e){}}return n}catch(e){return-1}}
 function stats(){const last=Math.min(ti,N-1);let best=0,run=0,cd=0,el=0;
 for(let i=0;i<=last;i++){const d=at(i);if(lv(d)||!day(d).b.length)continue;const o=ok(d);if(i==ti&&!o)continue;el++;if(o){cd++;run++;best=Math.max(best,run)}else run=0}
 return{cur:run,best,rate:el?Math.round(100*cd/el):0,left:Math.max(0,N-1-ti)}}
 const stat=(v,l)=>"<div><b>"+v+"</b><span>"+l+"</span></div>";
 function render(){
   if(FB&&!user){document.getElementById("app").innerHTML='<header class="hd"><b class="lg">plan.sh</b></header><p>Track your daily targets, keep a streak and compete with friends.</p>'+(ready?'<section class="pn" id="soc">'+social()+'</section>':'<p class="mut">Loading…</p>');return}
+  if(!S){document.getElementById("app").innerHTML='<header class="hd"><b class="lg">plan.sh</b><div class="tb"><button data-th="1" aria-label="Theme">'+th+'</button></div></header><section class="pn"><div class="pt">start</div><div class="mut sm">Nothing here yet. Pick a start date and number of days, then build or import your plan below.</div>'+tl()+'</section><section class="pn">'+planner()+'</section>'+bkp()+'<section class="pn" id="soc">'+social()+'</section>';return}
   const base0=Math.min(Math.max(ti,0),N-1),s=stats(),d=at(sel),x=day(d),n=x.b.length;
   const m=done(d),nd=m.filter(Boolean).length,off=lv(d),left=LEAVE-lused(d);
   const gk="g:"+mk(d),g=ld(gk).filter(v=>v<x.p.goals.length);
@@ -117,7 +120,7 @@ function render(){
   const dn=Math.min(Math.max(ti+1,0),N);
   const tag=sel==ti?" · today":sel>ti?" · upcoming":"";
   const msg=!n?"No targets yet. Add one below.":off?"Leave day. Your streak is paused.":sel>ti?"Upcoming day.":nd==n?"All done.":nd>=need(n)?"Day counted. Streak safe.":(need(n)-nd)+" more to count the day ("+need(n)+" of "+n+").";
-  let ml="";[[0,"D"],[11,"J"],[42,"F"],[70,"M"],[101,"A"]].forEach(a=>{ml+='<span style="grid-column:'+(Math.floor(a[0]/7)+1)+'">'+a[1]+"</span>"});
+  let ml="";for(let i=0;i<N;i+=7){const e=at(i);if(i==0||at(i-7).getMonth()!=e.getMonth())ml+='<span style="grid-column:'+(i/7+1)+'">'+e.toLocaleDateString("en",{month:"short"})[0]+"</span>"}
   let h="";
   for(let i=0;i<N;i++){const l=lvl(i),dd=at(i);
     h+='<button class="c '+(l<0?"lf":"l"+l)+(i<ti&&l==0&&!lv(dd)&&day(dd).b.length?" m":"")+(lv(dd)?" lv":l>=0&&ok(dd)?" k":"")+(i==ti?" t0":"")+(i==sel?" s":"")+'" data-d="'+i+'" title="'+iso(dd)+'" aria-label="'+iso(dd)+'"></button>';}
@@ -131,15 +134,15 @@ function render(){
   const goals=x.p.goals.map((t,i)=>'<label class="g"><input type="checkbox" data-g="'+i+'"'+(g.includes(i)?" checked":"")+'><span class="t">'+t+"</span></label>").join("");
   const mp=Object.keys(P).map(k=>{const t=P[k].goals.length,m=ld("g:"+k).filter(v=>v<t).length;return '<div class="mp"><span>'+P[k].n.slice(0,3)+'</span><div class="bar"><i style="width:'+Math.round(100*m/t)+'%"></i></div><span>'+m+"/"+t+"</span></div>"}).join("");
   document.getElementById("app").innerHTML=
-  '<header class="hd"><div><b class="lg">plan.sh</b> <span class="mut sm">dec 26 → apr 27</span></div><div class="tb"><span class="mut sm">day '+dn+"/"+N+'</span><button data-th="1" aria-label="Theme">'+th+"</button></div></header>"+
+  '<header class="hd"><div><b class="lg">plan.sh</b> <span class="mut sm">'+fd(at(0))+" → "+fd(at(N-1))+'</span></div><div class="tb"><span class="mut sm">day '+dn+"/"+N+'</span><button data-th="1" aria-label="Theme">'+th+"</button></div></header>"+
   '<section class="st">'+stat(s.cur,"streak")+stat(s.best,"best")+stat(s.rate+"%","rate")+stat(s.left,"days left")+"</section>"+
   '<section class="pn"><div class="dh"><button data-n="-1"'+(sel<=0?" disabled":"")+' aria-label="Previous day">‹</button><div><b>'+d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"})+'</b><div class="mut sm">'+x.p.n+tag+' · '+nd+"/"+n+' · <span class="hrs">'+fh(hh[0])+"/"+fh(hh[1])+'</span></div></div><button data-n="1"'+(sel>=N-1?" disabled":"")+' aria-label="Next day">›</button></div><div class="msg">'+msg+"</div>"+rows+'<div class="bk"><input id="nt" placeholder="Add your own daily target" maxlength="80" aria-label="New target"><button data-a="add">Add target</button><button data-a="leave"'+(!off&&(left<=0||sel<ti-1)?" disabled":"")+'>'+(off?"Cancel leave":"Take leave ("+left+" left this month)")+'</button></div>'+js("c",[]).filter(c=>!c.to||c.to>=iso(d)).map(c=>'<div class="bk"><button data-rm="'+c.id+'">Remove “'+esc(c.t)+'”</button></div>').join("")+(sel!=base0?'<div class="bk"><button data-n="today">jump to today</button></div>':"")+'<div class="pt" style="margin-top:14px">note</div><textarea id="note" data-note="1" rows="2" placeholder="what got done, what blocked you">'+esc(ln("n:"+iso(d)))+"</textarea></section>"+
-  '<section class="pn"><div class="pt">activity</div><div class="ml">'+ml+'</div><div class="hm">'+h+'</div><div class="lgd"><span>less</span><i class="sw l0"></i><i class="sw l1"></i><i class="sw l2"></i><i class="sw l3"></i><i class="sw l4"></i><span>more</span><span class="sp"></span><span><i class="sw l4 k"></i> counted</span><span><i class="sw l0 m"></i> missed</span></div></section>'+
+  '<section class="pn"><div class="pt">activity</div><div class="ml" style="grid-template-columns:repeat('+Math.ceil(N/7)+',1fr)">'+ml+'</div><div class="hm">'+h+'</div><div class="lgd"><span>less</span><i class="sw l0"></i><i class="sw l1"></i><i class="sw l2"></i><i class="sw l3"></i><i class="sw l4"></i><span>more</span><span class="sp"></span><span><i class="sw l4 k"></i> counted</span><span><i class="sw l0 m"></i> missed</span></div></section>'+
   '<section class="pn"><div class="pt">last 7 days · <span class="hrs">'+fh(wkh)+' done</span></div><div class="wk">'+wb+"</div></section>"+
   '<section class="pn"><div class="pt">goals · '+x.p.n.slice(0,3)+"</div>"+goals+'<div class="pt" style="margin-top:16px">all months</div>'+mp+"</section>"+
   '<section class="pn" id="soc">'+social()+'</section>'+
   '<section class="pn">'+planner()+'</section>'+
-  '<section class="pn"><div class="pt">backup</div><div class="mut sm">Without sign-in, progress stays in this browser. Copy a backup to keep it safe, paste it here to restore on another device.</div><div class="bk"><button data-bk="copy">copy backup</button><button data-bk="load">restore from box</button></div><textarea id="bkbox" class="bkbox" placeholder="paste backup here" aria-label="Backup text"></textarea><div class="ft" id="bkmsg"></div></section>'+
+  '<section class="pn"><div class="pt">timeline</div>'+tl()+'</section>'+bkp()+''+
   '<div class="ft">Streak = days with at least 60% of lines ticked. Leave days (4 a month, from yesterday onward) are skipped.</div>';
 }
 document.addEventListener("change",e=>{
@@ -183,18 +186,19 @@ unsub.push(F.onSnapshot(F.doc(F.db,"users",user.uid),{includeMetadataChanges:tru
  for(const k in kv)if(kv[k].t>(t[k]||0)){try{localStorage.setItem(k,kv[k].v)}catch(e){}t[k]=kv[k].t;changed=true}
  try{localStorage.setItem("ts",JSON.stringify(t))}catch(e){}
  if(!snap.metadata.fromCache){const up={};for(const k in t)if(!kv[k]||t[k]>kv[k].t)up[k]={v:ln(k),t:t[k]};if(Object.keys(up).length)push(up);else share()}
- if(changed&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()},fail));
+ if(changed)setup();if(changed&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()},fail));
 const r=ln("room");if(r)unsub.push(F.onSnapshot(F.collection(F.db,"rooms",r,"members"),q=>{board=q.docs.map(d=>d.data());paint()},fail))}
 async function start(){if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 if(!FB)return;try{const u="https://www.gstatic.com/firebasejs/13.5.1/firebase-";
 const[A,U,S]=await Promise.all(["app","auth","firestore"].map(n=>import(u+n+".js")));
 const app=A.initializeApp(FB);F={app,...U,...S,auth:U.getAuth(app),db:S.initializeFirestore(app,{localCache:S.persistentLocalCache()})};
 U.onAuthStateChanged(F.auth,x=>{
- if(x){const o=ln("owner");if(o&&o!=x.uid){Object.keys(localStorage).filter(k=>/^([dgnlk]:|c$|p$|ts$|room$)/.test(k)).forEach(k=>localStorage.removeItem(k))}localStorage.setItem("owner",x.uid)}
+ if(x){const o=ln("owner");if(o&&o!=x.uid){Object.keys(localStorage).filter(k=>/^([dgnlk]:|c$|p$|cfg$|ts$|room$)/.test(k)).forEach(k=>localStorage.removeItem(k))}localStorage.setItem("owner",x.uid)}
  user=x;ready=true;watch();render()})}catch(e){ready=true;status="Could not load sign-in. Check your connection and reload.";render()}}
 addEventListener("online",paint);addEventListener("offline",paint);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a],[data-rm]");if(!b||b.disabled)return;const a=b.dataset.a,d=at(sel),today=iso(at(Math.max(ti,0)));
-if(b.dataset.rm){sv("c",js("c",[]).map(c=>c.id==b.dataset.rm?{...c,to:iso(new Date(t0-DAY))}:c));render()}
+if(a=='start'){const v=document.getElementById('sd').value,n=+document.getElementById('sn').value;if(/^\d{4}-\d\d-\d\d$/.test(v)&&n>=7){put('cfg',JSON.stringify({s:v,n:Math.min(400,n)}));setup();render()}}
+ else if(b.dataset.rm){sv("c",js("c",[]).map(c=>c.id==b.dataset.rm?{...c,to:iso(new Date(t0-DAY))}:c));render()}
 else if(a=="add"){const v=document.getElementById("nt").value.trim();if(v){sv("c",js("c",[]).concat({id:Date.now(),t:v,from:today}));render()}}
 else if(a=="leave"){put("l:"+iso(d),lv(d)?"":"1");render()}
 else if(a=="in")F.signInWithPopup(F.auth,new F.GoogleAuthProvider()).catch(fail);
@@ -223,7 +227,7 @@ if(a=="copy"){navigator.clipboard.writeText(prompt_()).then(()=>{pmsg="Copied. P
 if(a=="export"){const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([JSON.stringify(js("p",{}),null,1)],{type:"application/json"}));l.download="plan.json";l.click();return}
 try{const o=parse(draft),p=clean(o);if(!/"(nd|raw)"/.test(draft)&&!confirm("Replace these months in your plan?"))return;if(!/"nd"/.test(draft))for(const k in p)p[k].raw=1;put("p",JSON.stringify({...js("p",{}),...p}));pmsg="Plan applied."}catch(er){pmsg="That is not a valid plan: "+er.message}render()});
 
-applyTheme();render();start();
+setup();applyTheme();render();start();
 </script>
 
 </body></html>
