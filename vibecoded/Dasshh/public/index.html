@@ -72,7 +72,52 @@ textarea{width:100%;box-sizing:border-box;background:var(--bg);color:var(--fg);b
 .pl{background:none;border:1px solid var(--line);color:var(--acc);font:inherit;font-size:16px;width:40px;height:40px;padding:0;flex:none}
 .pl:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .tv{color:var(--acc);font-variant-numeric:tabular-nums}
-.rc{margin:0;padding:0 8px 10px 44px;border-left:3px solid var(--acc)}</style>
+.big{display:block;font-size:34px;color:var(--acc);font-variant-numeric:tabular-nums;margin:2px 0 8px}.dot{color:#3fb950}.cm{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.cu,.ca{padding:6px 8px;white-space:pre-wrap;max-width:85%;border:1px solid var(--line)}.cu{align-self:flex-end;border-color:var(--acc)}
+.rc{margin:0;padding:0 8px 10px 44px;border-left:3px solid var(--acc)}
+/* v3 polish: CSS only */
+:root{--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"JetBrains Mono","Fira Code",Menlo,Consolas,monospace;--sh:0 10px 28px -14px rgba(0,0,0,.55)}
+body{font:15px/1.5 var(--sans);background:radial-gradient(900px 420px at 50% -140px,color-mix(in srgb,var(--acc) 17%,transparent),transparent 70%) no-repeat,var(--bg)}
+.lg,.pt,.st b,.st span,.big,.tv,.hrs,.sm,.h,.tmr b,.ml,.lgd,.mp{font-family:var(--mono)}
+::selection{background:var(--acc);color:var(--bg)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{max-width:640px;padding-bottom:100px}
+.hd{gap:8px;align-items:center;padding:6px 2px 16px;margin-bottom:6px}.hd>div:first-child .mut{display:block;margin-top:2px}
+.lg{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.lg::after{content:"_";margin-left:2px;animation:bl 1.2s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.tb{display:flex;align-items:center;gap:8px}
+.pn{border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--pan) 94%,transparent);box-shadow:var(--sh);padding:18px;margin-bottom:16px}
+.pt{margin-bottom:14px}
+.st{gap:10px;margin-bottom:16px}
+.st div{border-radius:16px;padding:14px 12px;box-shadow:var(--sh);transition:border-color .2s,transform .15s}.st div:hover{border-color:var(--acc);transform:translateY(-2px)}
+.st div:first-child{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 20%,var(--pan)),var(--pan))}.st div:first-child b{color:var(--acc)}
+.sd{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 13%,var(--pan)),var(--pan) 70%)}
+.big{font-size:clamp(40px,12vw,58px);font-weight:700;line-height:1.05;letter-spacing:.01em;margin:4px 0 14px;text-shadow:0 0 24px color-mix(in srgb,var(--acc) 45%,transparent)}
+.sd .pl{width:64px;height:64px;font-size:24px;background:var(--acc);color:var(--bg);border:0;box-shadow:0 8px 22px -8px var(--acc)}
+.sd .bk{align-items:center;margin-top:0}
+button:not(.c){cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .1s}
+button:not(.c):not(.pl){min-height:40px}
+.tb button,.bk button,.dh button,.tmr button{border-radius:12px;background:color-mix(in srgb,var(--fg) 5%,transparent);border:1px solid var(--line);padding-inline:14px}
+button:not(.c):hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
+button:not(.c):active:not(:disabled){transform:scale(.96)}
+.dh button{border-radius:50%;padding:0}
+.pl{border-radius:50%}.pl:hover{background:var(--acc);color:var(--bg)}
+textarea,.bk input,input:not([type=checkbox]){border-radius:12px;padding:10px 12px;min-height:40px;box-sizing:border-box;background:color-mix(in srgb,var(--bg) 65%,var(--pan));transition:border-color .15s}
+input:not([type=checkbox]):focus,textarea:focus{border-color:var(--acc)}
+.msg{border-left-width:3px;border-radius:2px;padding:2px 0 2px 10px}
+.r{border:1px solid var(--line);border-radius:14px;margin-top:8px;padding:13px 14px;background:color-mix(in srgb,var(--fg) 2.5%,transparent);transition:background .15s,border-color .15s}
+.r:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.r.core{border-left:3px solid var(--acc)}
+input[type=checkbox]{border-radius:50%;width:22px;height:22px;transition:background .15s,border-color .15s}
+input[type=checkbox]:checked::after{left:6px;top:2px}
+.hm,.ml{gap:4px}.c{border-radius:4px;transition:transform .12s,filter .12s}.c:hover{transform:scale(1.3);filter:brightness(1.2);z-index:1}
+.b{border-radius:8px;overflow:hidden;height:72px}.b i{border-radius:0}
+.bar{height:10px;border-radius:99px;overflow:hidden}.bar i{border-radius:99px}
+.g{padding:12px 0}
+.cu,.ca{border-radius:14px;padding:8px 12px}.cu{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.tmr{border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:color-mix(in srgb,var(--pan) 86%,transparent);box-shadow:var(--sh);padding:8px 10px}
+@media (max-width:380px){.st b{font-size:22px}.pn{padding:14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
 <main id="app"></main><div id="tm" class="tmr"></div>
 <script>
 let P={};
@@ -88,12 +133,12 @@ const tl=()=>'<div class="bk"><input id="sd" type="date" value="'+iso(S||new Dat
 const bkp=()=>'<section class="pn"><div class="pt">backup</div><div class="mut sm">Without sign-in, progress stays in this browser. Copy a backup to keep it safe, paste it here to restore on another device.</div><div class="bk"><button data-bk="copy">copy backup</button><button data-bk="load">restore from box</button></div><textarea id="bkbox" class="bkbox" placeholder="paste backup here" aria-label="Backup text"></textarea><div class="ft" id="bkmsg"></div></section>';
 function ld(k){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return[]}}
 function sv(k,v){put(k,JSON.stringify(v))}
-function day(d){P=js("p",{});const p=P[mk(d)]||{n:d.toLocaleDateString("en-IN",{month:"short",year:"numeric"}),all:[],goals:[]},w=d.getDay(),k=iso(d);const we=p.wk&&!p.raw?[p.wk[0]].concat(p.nd?[]:[p.wk[1]]):[];
+function day(d){P=js("p",{});const q=v=>String(v).replace(/[<>"&]/g,"");for(const m in P){const o=P[m];if(!o||typeof o!="object"){delete P[m];continue}o.n=q(o.n||"");o.goals=(o.goals||[]).map(q);for(const f of["all","wk","sa","su"])if(Array.isArray(o[f]))o[f]=o[f].map(r=>[q(r[0]),q(r[1]||"")])}const p=P[mk(d)]||{n:d.toLocaleDateString("en-IN",{month:"short",year:"numeric"}),all:[],goals:[]},w=d.getDay(),k=iso(d);const we=p.wk&&!p.raw?[p.wk[0]].concat(p.nd?[]:[p.wk[1]]):[];
 const base=p.all||(w==6?p.sa.concat(we):w==0?p.su.concat(we):p.wk);
 const cu=js("c",[]).filter(c=>k>=c.from&&(!c.to||k<=c.to));
 const b=base.concat(cu.map(c=>[esc(c.t),"mine",c.id]));return{p,b,n0:base.length,core:b.length}}
 const js=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
-let TM=js("tm",null),iv=0;const T0=document.title;if(TM&&!(/^\d{4}-\d\d-\d\d$/.test(TM.date)&&/^[ic]\d+$/.test(TM.key)))TM=null;
+let TM=js("tm",null),iv=0;const T0=document.title;if(TM&&!(/^\d{4}-\d\d-\d\d$/.test(TM.date)&&/^([ic]\d+|s)$/.test(TM.key)))TM=null;
 function done(d){const x=day(d),c=ld("d:"+iso(d)),m=ld("k:"+iso(d));return x.b.map((r,i)=>i<x.n0?c.includes(i):m.includes(r[2]))}
 const LEAVE=4;
 const lv=d=>ln("l:"+iso(d))=="1";
@@ -107,7 +152,8 @@ const fh=v=>(Math.round(v*10)/10)+"h";
 function hrs(d){const x=day(d),c=ld("d:"+iso(d));let t=0,a=0;const m=done(d);x.b.forEach((r,i)=>{const h=hv(r);t+=h;if(m[i])a+=h});return[a,t]}
 function ln(k){try{return localStorage.getItem(k)||""}catch(e){return""}}
 function sn(k,v){if(k=="theme"){try{localStorage.setItem(k,v)}catch(e){}}else put(k,v)}
-const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const KR=/^((?:[dgnlk]|tt):[\d-]+|c|p|cfg)$/;
 const TH=["auto","light","dark"];let th=ln("theme")||"auto";
 function applyTheme(){const r=document.documentElement;if(th=="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",th)}
 function backup(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^((?:[dgnlk]|tt):|c$|p$|cfg$)/.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return JSON.stringify(o)}
@@ -143,12 +189,12 @@ function render(){
   const mp=Object.keys(P).map(k=>{const t=P[k].goals.length,m=ld("g:"+k).filter(v=>v<t).length;return '<div class="mp"><span>'+P[k].n.slice(0,3)+'</span><div class="bar"><i style="width:'+Math.round(100*m/(t||1))+'%"></i></div><span>'+m+"/"+t+"</span></div>"}).join("");
   document.getElementById("app").innerHTML=
   '<header class="hd"><div><b class="lg">plan.sh</b> <span class="mut sm">'+fd(at(0))+" → "+fd(at(N-1))+'</span></div><div class="tb"><span class="mut sm">day '+dn+"/"+N+'</span><button data-th="1" aria-label="Theme">'+th+"</button></div></header>"+
-  '<section class="st">'+stat(s.cur,"streak")+stat(s.best,"best")+stat(s.rate+"%","rate")+stat(s.left,CE>=0&&js("cfg",{}).en?"to "+esc(js("cfg",{}).en).slice(0,14):"days left")+"</section>"+
+  '<section class="st">'+stat(s.cur,"streak")+stat(s.best,"best")+stat(s.rate+"%","rate")+stat(s.left,CE>=0&&js("cfg",{}).en?"to "+esc(js("cfg",{}).en).slice(0,14):"days left")+"</section>"+(sel==ti&&ti>=0?sc():"")+
   '<section class="pn"><div class="dh"><button data-n="-1"'+(sel<=0?" disabled":"")+' aria-label="Previous day">‹</button><div><b>'+d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"})+'</b><div class="mut sm">'+x.p.n+tag+' · '+nd+"/"+n+' · <span class="hrs">'+fh(hh[0])+"/"+fh(hh[1])+'</span></div></div><button data-n="1"'+(sel>=N-1?" disabled":"")+' aria-label="Next day">›</button></div><div class="msg">'+msg+"</div>"+rows+'<div class="bk"><input id="nt" placeholder="Add your own daily target" maxlength="80" aria-label="New target"><button data-a="add">Add target</button><button data-a="leave"'+(!off&&(left<=0||sel<ti-1)?" disabled":"")+'>'+(off?"Cancel leave":"Take leave ("+left+" left this month)")+'</button></div>'+js("c",[]).filter(c=>!c.to||c.to>=iso(d)).map(c=>'<div class="bk"><button data-rm="'+c.id+'">Remove “'+esc(c.t)+'”</button></div>').join("")+(sel!=base0?'<div class="bk"><button data-n="today">jump to today</button></div>':"")+'<div class="pt" style="margin-top:14px">note</div><textarea id="note" data-note="1" rows="2" placeholder="what got done, what blocked you">'+esc(ln("n:"+iso(d)))+"</textarea></section>"+
   '<section class="pn"><div class="pt">activity</div><div class="ml" style="grid-template-columns:repeat('+Math.ceil(N/7)+',1fr)">'+ml+'</div><div class="hm">'+h+'</div><div class="lgd"><span>less</span><i class="sw l0"></i><i class="sw l1"></i><i class="sw l2"></i><i class="sw l3"></i><i class="sw l4"></i><span>more</span><span class="sp"></span><span><i class="sw l4 k"></i> counted</span><span><i class="sw l0 m"></i> missed</span></div></section>'+
   '<section class="pn"><div class="pt">last 7 days · <span class="hrs">'+fh(wkh)+' done</span></div><div class="wk">'+wb+"</div></section>"+
   '<section class="pn"><div class="pt">goals · '+x.p.n.slice(0,3)+"</div>"+goals+'<div class="pt" style="margin-top:16px">all months</div>'+mp+"</section>"+
-  '<section class="pn" id="soc">'+social()+'</section>'+
+  '<section class="pn" id="soc">'+social()+'</section>'+(AIURL&&user?'<section class="pn" id="cb">'+chatUI()+'</section>':"")+
   '<section class="pn">'+planner()+'</section>'+
   '<section class="pn"><div class="pt">timeline</div>'+tl()+'</section>'+bkp()+''+
   '<div class="ft">Streak = days with at least 60% of lines ticked. Leave days (4 a month, from yesterday onward) are skipped.</div>';
@@ -182,18 +228,19 @@ let ready=false,F=null,user=null,board=[],unsub=[],status="",remote={};
 function put(k,v){try{localStorage.setItem(k,v);const t=js("ts",{});t[k]=Date.now();localStorage.setItem("ts",JSON.stringify(t));push({[k]:{v,t:t[k]}})}catch(e){}}
 const fail=e=>{status="Sync problem: "+(e.code||e.message);paint()};
 function push(kv){if(!user)return;F.setDoc(F.doc(F.db,"users",user.uid),{kv},{merge:true}).catch(fail);share()}
-function share(){const r=ln("room");if(!user||!r)return;const s=stats();F.setDoc(F.doc(F.db,"rooms",r,"members",user.uid),{name:user.displayName||"Friend",cur:s.cur,best:s.best,rate:s.rate}).catch(fail)}
+function share(){const r=ln("room");if(!user||!r)return;const s=stats(),t=iso(new Date());F.setDoc(F.doc(F.db,"rooms",r,"members",user.uid),{name:String(user.displayName||"Friend").slice(0,40),cur:s.cur,best:s.best,rate:s.rate,d:t,sec:Math.min(86400,Math.floor(dtot(t)/1e3)),wk:Math.min(604800,wkt()),on:!!(TM&&TM.startedAt&&TM.date==t),u:Date.now()}).catch(fail)}
+let BS="sec";
 function paint(){const e=document.getElementById("soc");if(e&&!e.contains(document.activeElement))e.innerHTML=social()}
 function social(){const h='<div class="pt">'+(user?"friends":"account")+'</div>';
 if(!FB)return h+'<div class="mut sm">Local mode. Add your Firebase config to turn on sign-in and the leaderboard.</div>';
 if(!user)return h+'<div class="bk"><button data-a="in">Sign in with Google</button></div><div class="mut sm">'+esc(status)+'</div>';
-return h+'<div class="bk"><input id="room" placeholder="Group code (6+ characters)" value="'+esc(ln("room")).replace(/"/g,"")+'"><button data-a="join">Join group</button><button data-a="out">Sign out</button></div>'+board.slice().sort((a,b)=>b.cur-a.cur||b.rate-a.rate).map((m,i)=>'<div class="g"><span>'+(i+1)+'</span><span class="t">'+esc(String(m.name))+'</span><span class="sm">'+(+m.cur)+' streak, '+(+m.rate)+'%</span></div>').join("")+'<div class="mut sm">'+esc(status||(navigator.onLine?"Online":"Offline. Changes upload when you reconnect."))+'</div>'}
+return h+'<div class="bk"><input id="room" placeholder="Group code (6+ characters)" value="'+esc(ln("room")).replace(/"/g,"")+'"><button data-a="join">Join group</button><button data-a="out">Sign out</button></div>'+'<div class="bk"><button data-a="srt">ranking: '+(BS=="sec"?"today":"this week")+'</button></div>'+(()=>{const td=iso(new Date()),w0=iso(new Date(Date.now()-6*864e5));return board.map(m=>({n:esc(String(m.name).slice(0,40)),sec:m.d==td?+m.sec||0:0,wk:m.d>=w0?+m.wk||0:0,live:m.on&&m.d==td&&Date.now()-(+m.u||0)<18e4,cur:+m.cur||0})).sort((a,b)=>b[BS]-a[BS]).map((m,i)=>'<div class="g"><span>'+(i+1)+'</span><span class="t">'+m.n+(m.live?' <span class="dot" aria-label="studying now">●</span>':"")+'</span><span class="sm">'+hm(m.sec)+" today · "+hm(m.wk)+" week · "+m.cur+"d streak</span></div>").join("")})()+'<div class="mut sm">'+esc(status||(navigator.onLine?"Online":"Offline. Changes upload when you reconnect."))+'</div>'}
 function watch(){unsub.forEach(u=>u());unsub=[];board=[];if(!user)return;
 unsub.push(F.onSnapshot(F.doc(F.db,"users",user.uid),{includeMetadataChanges:true},snap=>{
  const kv=(snap.data()||{}).kv||{},t=js("ts",{});let changed=false;
- for(const k in kv)if(kv[k].t>(t[k]||0)){try{localStorage.setItem(k,kv[k].v)}catch(e){}t[k]=kv[k].t;changed=true}
+ for(const k in kv)if(KR.test(k)&&kv[k]&&typeof kv[k].v=="string"&&kv[k].v.length<2e5&&kv[k].t>(t[k]||0)){try{localStorage.setItem(k,kv[k].v)}catch(e){}t[k]=kv[k].t;changed=true}
  try{localStorage.setItem("ts",JSON.stringify(t))}catch(e){}
- if(!snap.metadata.fromCache){const up={};Object.keys(localStorage).filter(k=>/^((?:[dgnlk]|tt):[\d-]+|c|p|cfg)$/.test(k)).forEach(k=>{if(!t[k])t[k]=Date.now();if(!kv[k]||t[k]>kv[k].t)up[k]={v:ln(k),t:t[k]}});try{localStorage.setItem("ts",JSON.stringify(t))}catch(e){}if(Object.keys(up).length)push(up);else share();status="Synced "+new Date().toLocaleTimeString();paint()}
+ if(!snap.metadata.fromCache){const up={};Object.keys(localStorage).filter(k=>KR.test(k)).forEach(k=>{if(!t[k])t[k]=Date.now();if(!kv[k]||t[k]>kv[k].t)up[k]={v:ln(k),t:t[k]}});try{localStorage.setItem("ts",JSON.stringify(t))}catch(e){}if(Object.keys(up).length)push(up);else share();status="Synced "+new Date().toLocaleTimeString();paint()}
  if(changed)setup();if(changed&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()},fail));
 const r=ln("room");if(r)unsub.push(F.onSnapshot(F.collection(F.db,"rooms",r,"members"),q=>{board=q.docs.map(d=>d.data());paint()},fail))}
 async function start(){if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
@@ -202,7 +249,7 @@ const[A,U,S]=await Promise.all(["app","auth","firestore"].map(n=>import(u+n+".js
 const app=A.initializeApp(FB);F={app,...U,...S,auth:U.getAuth(app),db:S.initializeFirestore(app,{localCache:S.persistentLocalCache()})};
 U.onAuthStateChanged(F.auth,x=>{
  if(x){const o=ln("owner");if(o&&o!=x.uid){Object.keys(localStorage).filter(k=>/^((?:[dgnlk]|tt):|c$|p$|cfg$|ts$|room$|tm$)/.test(k)).forEach(k=>localStorage.removeItem(k));TM=null;loop()}localStorage.setItem("owner",x.uid)}
- user=x;ready=true;watch();render()})}catch(e){ready=true;status="Could not load sign-in. Check your connection and reload.";render()}}
+ user=x;CH=[];ready=true;watch();render()})}catch(e){ready=true;status="Could not load sign-in. Check your connection and reload.";render()}}
 addEventListener("online",paint);addEventListener("offline",paint);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a],[data-rm]");if(!b||b.disabled)return;const a=b.dataset.a,d=at(sel),today=iso(at(Math.max(ti,0)));
 if(a=='start'){const v=document.getElementById('sd').value;if(/^\d{4}-\d\d-\d\d$/.test(v)){put('cfg',JSON.stringify({s:v,e:document.getElementById('ce').value||'',en:document.getElementById('cn').value.trim()}));setup();render()}}
@@ -211,6 +258,7 @@ else if(a=="add"){const v=document.getElementById("nt").value.trim();if(v){sv("c
 else if(a=="leave"){put("l:"+iso(d),lv(d)?"":"1");render()}
 else if(a=="in")F.signInWithPopup(F.auth,new F.GoogleAuthProvider()).catch(fail);
 else if(a=="out")F.signOut(F.auth);
+else if(a=="srt"){BS=BS=="sec"?"wk":"sec";b.blur();paint()}
 else if(a=="join"){const v=document.getElementById("room").value.trim().toLowerCase();if(!/^[a-z0-9-]{6,40}$/.test(v)){status="Use 6 to 40 letters, numbers or dashes.";b.blur();paint();return}try{localStorage.setItem("room",v)}catch(er){}status="";watch();share();b.blur();paint()}});
 
 /* AI planner. RC = your reCAPTCHA Enterprise site key (App Check) */
@@ -222,7 +270,18 @@ for(const k in o){if(!/^\d{4}-\d\d$/.test(k))continue;const m=o[k],x={n:t(m.n||k
 if(!Object.keys(out).length)throw Error("No months found");return out}
 const parse=s=>JSON.parse(s.slice(s.indexOf("{"),s.lastIndexOf("}")+1));
 const planner=()=>'<div class="pt">plan maker</div><textarea id="ask" placeholder="Your goals, free hours, exams, days off">'+esc(ask)+'</textarea><div class="bk"><button data-p="gen">Generate with AI</button><button data-p="copy">Copy prompt for any chatbot</button></div><textarea id="draft" placeholder="Plan JSON appears here. You can also paste it." aria-label="Plan JSON">'+esc(draft)+'</textarea><div class="bk"><button data-p="apply">Apply plan</button><button data-p="export">Export JSON</button><label class="mut sm">Import JSON <input type="file" id="file" accept=".json"></label></div><div class="ft">'+esc(pmsg)+'</div>';
-async function generate(){if(!RC){pmsg="In-app AI is not set up yet. Use Copy prompt instead.";return render()}
+const AIURL="https://plansh-ai.dasshh-123.workers.dev";/* paste your Worker URL here */
+async function ask1(m,max,ctx){const t=await user.getIdToken(),r=await fetch(AIURL,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({messages:m,max,ctx})}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j.text}
+let CH=[],cin="",cbusy=0;
+const chatUI=()=>'<div class="pt">coach</div><div class="cm">'+CH.map(m=>'<div class="'+(m.role=="user"?"cu":"ca")+'">'+esc(m.content)+"</div>").join("")+'</div><div class="bk"><input id="cin" maxlength="500" placeholder="Ask your study coach" aria-label="Message" value="'+esc(cin)+'"><button data-c="1"'+(cbusy?" disabled":"")+'>send</button></div>';
+const cp=()=>{const e=document.getElementById("cb");if(!e)return;e.innerHTML=chatUI();const m=e.querySelector(".cm");m.scrollTop=m.scrollHeight};
+const ctx=()=>{const d=at(ti),x=day(d),m=done(d);return"Study today "+hm(dtot()/1e3)+", this week "+hm(wkt())+", streak "+stats().cur+" days. Today's targets: "+x.b.map((r,i)=>r[0]+(m[i]?" (done)":"")).join("; ")};
+async function csend(){const t=cin.trim();if(!t||cbusy||!user)return;CH.push({role:"user",content:t});cin="";cbusy=1;cp();try{CH.push({role:"assistant",content:await ask1(CH.slice(-10),800,ctx())})}catch(e){CH.push({role:"assistant",content:"Error: "+e.message})}cbusy=0;cp()}
+document.addEventListener("click",e=>{if(e.target.closest("[data-c]"))csend()});
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="cin")csend()});
+document.addEventListener("input",e=>{if(e.target.id=="cin")cin=e.target.value});
+async function generate(){if(AIURL&&user){pmsg="Generating…";render();try{const p=clean(parse(await ask1([{role:"user",content:prompt_()}],3000)));for(const k in p)p[k].raw=1;draft=JSON.stringify(p,null,1);pmsg="Check it, then press Apply plan."}catch(e){pmsg="Could not generate: "+e.message}return render()}
+if(!RC){pmsg="In-app AI is not set up yet. Use Copy prompt instead.";return render()}
 pmsg="Generating…";render();try{if(!ai){const u="https://www.gstatic.com/firebasejs/13.5.1/firebase-";const[C,A]=await Promise.all([import(u+"app-check.js"),import(u+"ai.js")]);
 C.initializeAppCheck(F.app,{provider:new C.ReCaptchaEnterpriseProvider(RC),isTokenAutoRefreshEnabled:true});
 ai=A.getGenerativeModel(A.getAI(F.app,{backend:new A.GoogleAIBackend()}),{model:MODEL,generationConfig:{responseMimeType:"application/json"}})}
@@ -243,6 +302,12 @@ el.addEventListener("click",e=>{const a=e.target.dataset.t;if(!a)return;
 if(a=="go"){if(iv)stop();else{end=Date.now()+rem*1000;iv=setInterval(()=>{rem=Math.max(0,Math.round((end-Date.now())/1000));document.getElementById("tv").textContent=f();document.title=f()+" · "+T;if(!rem){stop();document.title="done · "+T;try{navigator.vibrate([300,100,300])}catch(x){}draw()}},500)}}
 else if(a=="m"){stop();mi=(mi+1)%M.length;rem=M[mi]*60}
 else{stop();rem=M[mi]*60;document.title=T}draw()});draw()})();
+/* daily study stopwatch: total = sum of tt:<date> + running session */
+let lsh=0;const ft=ms=>{const s=Math.floor(ms/1e3);return pad(Math.floor(s/3600))+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60)};
+const dtot=(dt=iso(new Date()))=>Object.values(js("tt:"+dt,{})).reduce((a,v)=>a+(+v||0),0)*1e3+(TM&&TM.date==dt?ses():0);
+const wkt=()=>{let a=0;for(let i=0;i<7;i++)a+=Math.floor(dtot(iso(new Date(Date.now()-i*864e5)))/1e3);return a};
+const hm=s=>Math.floor(s/3600)+"h"+pad(Math.floor(s/60)%60);
+const sc=()=>'<section class="pn sd"><div class="pt">study today</div><b class="big" id="dt">'+ft(dtot(iso(at(ti))))+'</b><div class="bk">'+(TM?'<button data-tm="pp" aria-label="Pause or resume">'+(TM.startedAt?"pause":"resume")+'</button><button data-tm="st" aria-label="Stop and save">stop</button>':'<button type="button" class="pl" data-pl="s" data-ms="0" aria-label="Start studying">▶</button>')+'</div></section>';
 /* per-target timer. State in localStorage "tm" (not synced); logged seconds in tt:<date> (synced via put) */
 const fm=ms=>{const s=Math.floor(ms/1e3),h=Math.floor(s/3600);return(h?h+":":"")+pad(Math.floor(s/60)%60)+":"+pad(s%60)};
 const fl=s=>s<60?s+"s":s<3600?Math.floor(s/60)+"m":Math.floor(s/3600)+"h"+pad(Math.floor(s%3600/60))+"m";
@@ -253,22 +318,23 @@ const tv=()=>{const e=lg(TM.date,TM.key)*1e3+ses();return fm(TM.mode=="down"?Mat
 const svT=()=>{try{TM?localStorage.setItem("tm",JSON.stringify(TM)):localStorage.removeItem("tm")}catch(e){}};
 const loop=()=>{clearInterval(iv);iv=TM&&TM.startedAt?setInterval(upd,500):0};
 function fin(){if(!TM)return;const o=js("tt:"+TM.date,{}),n=(o[TM.key]||0)+Math.round(ses()/1e3);if(n>0){o[TM.key]=n;put("tt:"+TM.date,JSON.stringify(o))}TM=null;svT();loop();document.title=T0}
-function tick(dt,key){const k=(key[0]=="i"?"d:":"k:")+dt;sv(k,[...new Set([...ld(k),+key.slice(1)])])}
+function tick(dt,key){if(key=="s")return;const k=(key[0]=="i"?"d:":"k:")+dt;sv(k,[...new Set([...ld(k),+key.slice(1)])])}
 function ping(){try{navigator.vibrate([300,100,300])}catch(x){}try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.start();o.stop(a.currentTime+.4)}catch(x){}
  try{navigator.serviceWorker.ready.then(r=>r.showNotification("plan.sh",{body:"Timer done. Target ticked."})).catch(()=>{})}catch(x){}document.title="done · "+T0}
 function upd(){if(!TM)return;if(TM.mode=="down"&&lg(TM.date,TM.key)*1e3+ses()>=TM.targetMs){const dt=TM.date,k=TM.key;fin();tick(dt,k);ping();render();return}
- const s=tv(),n=document.getElementById("rt");if(n)n.textContent=s;document.title=s+" · "+T0}
+ const s=tv(),n=document.getElementById("rt"),e2=document.getElementById("dt");if(n)n.textContent=s;if(e2)e2.textContent=ft(dtot());if(TM.startedAt&&Date.now()-lsh>6e4){lsh=Date.now();share()}document.title=s+" · "+T0}
 function go(key,ms){const dt=iso(at(sel));if(TM&&(TM.date!=dt||TM.key!=key))fin();
  if(!TM)TM={date:dt,key,startedAt:0,accumulatedMs:0,mode:ms&&lg(dt,key)*1e3<ms?"down":"up",targetMs:ms};
- TM.startedAt=TM.startedAt||Date.now();svT();loop();render();upd();try{if(Notification.permission=="default")Notification.requestPermission()}catch(x){}}
+ TM.startedAt=TM.startedAt||Date.now();svT();loop();render();upd();share();try{if(Notification.permission=="default")Notification.requestPermission()}catch(x){}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pl],[data-tm]");if(!b)return;
  if(b.dataset.pl)return go(b.dataset.pl,+b.dataset.ms);
  const a=b.dataset.tm;if(!TM)return;
  if(a=="pp"){if(TM.startedAt){TM.accumulatedMs=ses();TM.startedAt=0}else TM.startedAt=Date.now()}
  else if(a=="md"){if(TM.mode=="up"&&lg(TM.date,TM.key)*1e3+ses()>=TM.targetMs)return;TM.mode=TM.mode=="up"?"down":"up"}
  else if(a=="rs"){if(!confirm("Reset this timer and its logged time?"))return;const o=js("tt:"+TM.date,{});delete o[TM.key];put("tt:"+TM.date,JSON.stringify(o));TM.accumulatedMs=0;TM.startedAt=0}
- else if(a=="dn"){const dt=TM.date,k=TM.key;fin();tick(dt,k)}
- svT();loop();render();upd()});
+ else if(a=="st"){fin()}
+  else if(a=="dn"){const dt=TM.date,k=TM.key;fin();tick(dt,k)}
+ svT();loop();render();upd();share()});
 document.addEventListener("visibilitychange",upd);
 setup();applyTheme();render();loop();upd();start();
 </script>
