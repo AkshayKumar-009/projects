@@ -225,7 +225,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b
 if(a=="gen")return generate();
 if(a=="copy"){navigator.clipboard.writeText(prompt_()).then(()=>{pmsg="Copied. Paste the chatbot's JSON reply below.";render()},()=>{draft=prompt_();pmsg="Copy the text from the box.";render()});return}
 if(a=="export"){const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([JSON.stringify(js("p",{}),null,1)],{type:"application/json"}));l.download="plan.json";l.click();return}
-try{const o=parse(draft),p=clean(o);if(!/"(nd|raw)"/.test(draft)&&!confirm("Replace these months in your plan?"))return;if(!/"nd"/.test(draft))for(const k in p)p[k].raw=1;put("p",JSON.stringify({...js("p",{}),...p}));pmsg="Plan applied."}catch(er){pmsg="That is not a valid plan: "+er.message}render()});
+try{let o=parse(draft);if(typeof o.p=="string")o=JSON.parse(o.p);const p=clean(o);if(!/"(nd|raw)"/.test(draft)&&!confirm("Replace these months in your plan?"))return;if(!/"nd"/.test(draft))for(const k in p)p[k].raw=1;put("p",JSON.stringify({...js("p",{}),...p}));pmsg=S?"Plan applied.":"Plan saved. Now set a start date above and press Start."}catch(er){pmsg="That is not a valid plan: "+er.message}render()});
 
 setup();applyTheme();render();start();
 </script>
