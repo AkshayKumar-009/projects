@@ -77,9 +77,9 @@ const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const mk=d=>iso(d).slice(0,7);
 const at=i=>{const d=new Date(S);d.setDate(d.getDate()+i);return d};
 const t0=new Date();t0.setHours(0,0,0,0);
-function setup(){const c=js("cfg",null);if(c&&/^\d{4}-\d\d-\d\d$/.test(c.s)){const a=c.s.split("-");S=new Date(+a[0],a[1]-1,+a[2]);N=Math.min(400,Math.max(7,+c.n||130));ti=Math.round((t0-S)/DAY);sel=Math.min(Math.max(ti,0),N-1)}else{S=null;N=0;ti=0;sel=0}}
+function setup(){const c=js("cfg",null);if(c&&/^\d{4}-\d\d-\d\d$/.test(c.s)){const a=c.s.split("-");S=new Date(+a[0],a[1]-1,+a[2]);ti=Math.round((t0-S)/DAY);const ks=Object.keys(js("p",{})).filter(k=>/^\d{4}-\d\d$/.test(k)).sort(),l=ks.pop();let e=ti;if(l)e=Math.max(e,Math.round((new Date(+l.slice(0,4),+l.slice(5),0)-S)/DAY));N=Math.min(900,Math.max(7,e+1));sel=Math.min(Math.max(ti,0),N-1)}else{S=null;N=0;ti=0;sel=0}}
 const fd=d=>d.toLocaleDateString("en",{day:"numeric",month:"short",year:"2-digit"});
-const tl=()=>'<div class="bk"><input id="sd" type="date" value="'+iso(S||new Date())+'" aria-label="Start date"><input id="sn" type="number" min="7" max="400" value="'+(S?N:130)+'" aria-label="Number of days"><button data-a="start">'+(S?"Save timeline":"Start")+'</button></div>';
+const tl=()=>'<div class="bk"><input id="sd" type="date" value="'+iso(S||new Date())+'" aria-label="Start date"><button data-a="start">'+(S?"Save timeline":"Start")+'</button></div>';
 const bkp=()=>'<section class="pn"><div class="pt">backup</div><div class="mut sm">Without sign-in, progress stays in this browser. Copy a backup to keep it safe, paste it here to restore on another device.</div><div class="bk"><button data-bk="copy">copy backup</button><button data-bk="load">restore from box</button></div><textarea id="bkbox" class="bkbox" placeholder="paste backup here" aria-label="Backup text"></textarea><div class="ft" id="bkmsg"></div></section>';
 function ld(k){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return[]}}
 function sv(k,v){put(k,JSON.stringify(v))}
@@ -112,7 +112,7 @@ return{cur:run,best,rate:el?Math.round(100*cd/el):0,left:Math.max(0,N-1-ti)}}
 const stat=(v,l)=>"<div><b>"+v+"</b><span>"+l+"</span></div>";
 function render(){
   if(FB&&!user){document.getElementById("app").innerHTML='<header class="hd"><b class="lg">plan.sh</b></header><p>Track your daily targets, keep a streak and compete with friends.</p>'+(ready?'<section class="pn" id="soc">'+social()+'</section>':'<p class="mut">Loading…</p>');return}
-  if(!S){document.getElementById("app").innerHTML='<header class="hd"><b class="lg">plan.sh</b><div class="tb"><button data-th="1" aria-label="Theme">'+th+'</button></div></header><section class="pn"><div class="pt">start</div><div class="mut sm">Nothing here yet. Pick a start date and number of days, then build or import your plan below.</div>'+tl()+'</section><section class="pn">'+planner()+'</section>'+bkp()+'<section class="pn" id="soc">'+social()+'</section>';return}
+  if(!S){document.getElementById("app").innerHTML='<header class="hd"><b class="lg">plan.sh</b><div class="tb"><button data-th="1" aria-label="Theme">'+th+'</button></div></header><section class="pn"><div class="pt">start</div><div class="mut sm">Nothing here yet. Pick a start date, then build or import your plan below.</div>'+tl()+'</section><section class="pn">'+planner()+'</section>'+bkp()+'<section class="pn" id="soc">'+social()+'</section>';return}
   const base0=Math.min(Math.max(ti,0),N-1),s=stats(),d=at(sel),x=day(d),n=x.b.length;
   const m=done(d),nd=m.filter(Boolean).length,off=lv(d),left=LEAVE-lused(d);
   const gk="g:"+mk(d),g=ld(gk).filter(v=>v<x.p.goals.length);
@@ -132,7 +132,7 @@ function render(){
   }
   const rows=x.b.map((r,i)=>'<label class="r'+(i<x.core?" core":"")+'"><input type="checkbox" data-i="'+i+'"'+(m[i]?" checked":"")+'><span class="t">'+r[0]+'</span><span class="h">'+r[1]+"</span></label>").join("");
   const goals=x.p.goals.map((t,i)=>'<label class="g"><input type="checkbox" data-g="'+i+'"'+(g.includes(i)?" checked":"")+'><span class="t">'+t+"</span></label>").join("");
-  const mp=Object.keys(P).map(k=>{const t=P[k].goals.length,m=ld("g:"+k).filter(v=>v<t).length;return '<div class="mp"><span>'+P[k].n.slice(0,3)+'</span><div class="bar"><i style="width:'+Math.round(100*m/t)+'%"></i></div><span>'+m+"/"+t+"</span></div>"}).join("");
+  const mp=Object.keys(P).map(k=>{const t=P[k].goals.length,m=ld("g:"+k).filter(v=>v<t).length;return '<div class="mp"><span>'+P[k].n.slice(0,3)+'</span><div class="bar"><i style="width:'+Math.round(100*m/(t||1))+'%"></i></div><span>'+m+"/"+t+"</span></div>"}).join("");
   document.getElementById("app").innerHTML=
   '<header class="hd"><div><b class="lg">plan.sh</b> <span class="mut sm">'+fd(at(0))+" → "+fd(at(N-1))+'</span></div><div class="tb"><span class="mut sm">day '+dn+"/"+N+'</span><button data-th="1" aria-label="Theme">'+th+"</button></div></header>"+
   '<section class="st">'+stat(s.cur,"streak")+stat(s.best,"best")+stat(s.rate+"%","rate")+stat(s.left,"days left")+"</section>"+
@@ -159,7 +159,7 @@ document.addEventListener("click",e=>{
   if(bt&&bt.dataset.bk){const bx=document.getElementById("bkbox"),mg=document.getElementById("bkmsg");
     if(bt.dataset.bk=="copy"){bx.value=backup();bx.select();let p;try{p=navigator.clipboard.writeText(bx.value)}catch(er){}
       Promise.resolve(p).then(()=>{mg.textContent="copied. keep it somewhere safe."},()=>{mg.textContent="select the text above and copy it."})}
-    else{const n=restore(bx.value);if(n<0)mg.textContent="that does not look like a backup.";else{render();document.getElementById("bkmsg").textContent="restored "+n+" entries."}}
+    else{const n=restore(bx.value);if(n<0)mg.textContent="that does not look like a backup.";else{setup();render();document.getElementById("bkmsg").textContent="restored "+n+" entries."}}
     return}
   const b=e.target.closest("[data-d],[data-n]");if(!b)return;
   if(b.dataset.d!==undefined)sel=+b.dataset.d;
@@ -197,7 +197,7 @@ U.onAuthStateChanged(F.auth,x=>{
  user=x;ready=true;watch();render()})}catch(e){ready=true;status="Could not load sign-in. Check your connection and reload.";render()}}
 addEventListener("online",paint);addEventListener("offline",paint);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a],[data-rm]");if(!b||b.disabled)return;const a=b.dataset.a,d=at(sel),today=iso(at(Math.max(ti,0)));
-if(a=='start'){const v=document.getElementById('sd').value,n=+document.getElementById('sn').value;if(/^\d{4}-\d\d-\d\d$/.test(v)&&n>=7){put('cfg',JSON.stringify({s:v,n:Math.min(400,n)}));setup();render()}}
+if(a=='start'){const v=document.getElementById('sd').value;if(/^\d{4}-\d\d-\d\d$/.test(v)){put('cfg',JSON.stringify({s:v}));setup();render()}}
  else if(b.dataset.rm){sv("c",js("c",[]).map(c=>c.id==b.dataset.rm?{...c,to:iso(new Date(t0-DAY))}:c));render()}
 else if(a=="add"){const v=document.getElementById("nt").value.trim();if(v){sv("c",js("c",[]).concat({id:Date.now(),t:v,from:today}));render()}}
 else if(a=="leave"){put("l:"+iso(d),lv(d)?"":"1");render()}
@@ -225,7 +225,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b
 if(a=="gen")return generate();
 if(a=="copy"){navigator.clipboard.writeText(prompt_()).then(()=>{pmsg="Copied. Paste the chatbot's JSON reply below.";render()},()=>{draft=prompt_();pmsg="Copy the text from the box.";render()});return}
 if(a=="export"){const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([JSON.stringify(js("p",{}),null,1)],{type:"application/json"}));l.download="plan.json";l.click();return}
-try{let o=parse(draft);if(typeof o.p=="string")o=JSON.parse(o.p);const p=clean(o);if(!/"(nd|raw)"/.test(draft)&&!confirm("Replace these months in your plan?"))return;if(!/"nd"/.test(draft))for(const k in p)p[k].raw=1;put("p",JSON.stringify({...js("p",{}),...p}));pmsg=S?"Plan applied.":"Plan saved. Now set a start date above and press Start."}catch(er){pmsg="That is not a valid plan: "+er.message}render()});
+try{let o=parse(draft);if(typeof o.p=="string")o=JSON.parse(o.p);const p=clean(o);if(!/"(nd|raw)"/.test(draft)&&!confirm("Replace these months in your plan?"))return;if(!/"nd"/.test(draft))for(const k in p)p[k].raw=1;put("p",JSON.stringify({...js("p",{}),...p}));setup();pmsg=S?"Plan applied.":"Plan saved. Now set a start date above and press Start."}catch(er){pmsg="That is not a valid plan: "+er.message}render()});
 
 setup();applyTheme();render();start();
 </script>
