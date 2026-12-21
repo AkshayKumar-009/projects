@@ -81,7 +81,7 @@ const ti=Math.round((t0-S)/DAY);
 let sel=Math.min(Math.max(ti,0),N-1);
 function ld(k){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return[]}}
 function sv(k,v){put(k,JSON.stringify(v))}
-function day(d){P=js("p",{});const p=P[mk(d)]||{n:d.toLocaleDateString("en-IN",{month:"short",year:"numeric"}),all:[],goals:[]},w=d.getDay(),k=iso(d);const we=p.wk?[p.wk[0]].concat(p.nd?[]:[p.wk[1]]):[];
+function day(d){P=js("p",{});const p=P[mk(d)]||{n:d.toLocaleDateString("en-IN",{month:"short",year:"numeric"}),all:[],goals:[]},w=d.getDay(),k=iso(d);const we=p.wk&&!p.raw?[p.wk[0]].concat(p.nd?[]:[p.wk[1]]):[];
 const base=p.all||(w==6?p.sa.concat(we):w==0?p.su.concat(we):p.wk);
 const cu=js("c",[]).filter(c=>k>=c.from&&(!c.to||k<=c.to));
 const b=base.concat(cu.map(c=>[esc(c.t),"mine",c.id]));return{p,b,n0:base.length,core:b.length}}
@@ -138,6 +138,7 @@ function render(){
   '<section class="pn"><div class="pt">last 7 days · <span class="hrs">'+fh(wkh)+' done</span></div><div class="wk">'+wb+"</div></section>"+
   '<section class="pn"><div class="pt">goals · '+x.p.n.slice(0,3)+"</div>"+goals+'<div class="pt" style="margin-top:16px">all months</div>'+mp+"</section>"+
   '<section class="pn" id="soc">'+social()+'</section>'+
+  '<section class="pn">'+planner()+'</section>'+
   '<section class="pn"><div class="pt">backup</div><div class="mut sm">Without sign-in, progress stays in this browser. Copy a backup to keep it safe, paste it here to restore on another device.</div><div class="bk"><button data-bk="copy">copy backup</button><button data-bk="load">restore from box</button></div><textarea id="bkbox" class="bkbox" placeholder="paste backup here" aria-label="Backup text"></textarea><div class="ft" id="bkmsg"></div></section>'+
   '<div class="ft">Streak = days with at least 60% of lines ticked. Leave days (4 a month, from yesterday onward) are skipped.</div>';
 }
@@ -185,9 +186,9 @@ unsub.push(F.onSnapshot(F.doc(F.db,"users",user.uid),{includeMetadataChanges:tru
  if(changed&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()},fail));
 const r=ln("room");if(r)unsub.push(F.onSnapshot(F.collection(F.db,"rooms",r,"members"),q=>{board=q.docs.map(d=>d.data());paint()},fail))}
 async function start(){if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-if(!FB)return;try{const u="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+if(!FB)return;try{const u="https://www.gstatic.com/firebasejs/13.5.1/firebase-";
 const[A,U,S]=await Promise.all(["app","auth","firestore"].map(n=>import(u+n+".js")));
-const app=A.initializeApp(FB);F={...U,...S,auth:U.getAuth(app),db:S.initializeFirestore(app,{localCache:S.persistentLocalCache()})};
+const app=A.initializeApp(FB);F={app,...U,...S,auth:U.getAuth(app),db:S.initializeFirestore(app,{localCache:S.persistentLocalCache()})};
 U.onAuthStateChanged(F.auth,x=>{
  if(x){const o=ln("owner");if(o&&o!=x.uid){Object.keys(localStorage).filter(k=>/^([dgnlk]:|c$|p$|ts$|room$)/.test(k)).forEach(k=>localStorage.removeItem(k))}localStorage.setItem("owner",x.uid)}
  user=x;ready=true;watch();render()})}catch(e){ready=true;status="Could not load sign-in. Check your connection and reload.";render()}}
@@ -199,6 +200,28 @@ else if(a=="leave"){put("l:"+iso(d),lv(d)?"":"1");render()}
 else if(a=="in")F.signInWithPopup(F.auth,new F.GoogleAuthProvider()).catch(fail);
 else if(a=="out")F.signOut(F.auth);
 else if(a=="join"){const v=document.getElementById("room").value.trim().toLowerCase();if(!/^[a-z0-9-]{6,40}$/.test(v)){status="Use 6 to 40 letters, numbers or dashes.";b.blur();paint();return}try{localStorage.setItem("room",v)}catch(er){}status="";watch();share();b.blur();paint()}});
+
+/* AI planner. RC = your reCAPTCHA Enterprise site key (App Check) */
+const RC="",MODEL="gemini-helium";
+let ask="",draft="",pmsg="",ai=null;
+const prompt_=()=>'Make a study/routine plan. Reply with JSON only: {"YYYY-MM":{"n":"label","wk":[["task","time or hours like 2h"]],"sa":[...],"su":[...],"goals":["..."]}}. wk=weekdays, sa=Saturday, su=Sunday. Only months 2026-12 to 2027-04. Keep it realistic.\nRequest: '+ask;
+function clean(o){const t=v=>String(v).replace(/[<>]/g,"").slice(0,120),rows=a=>(Array.isArray(a)?a:[]).slice(0,15).map(r=>[t(r[0]),t(r[1]||"")]),out={};
+for(const k in o){if(!/^\d{4}-\d\d$/.test(k))continue;const m=o[k],x={n:t(m.n||k),goals:(m.goals||[]).slice(0,20).map(t)};for(const f of["all","wk","sa","su"])if(m[f])x[f]=rows(m[f]);for(const f of["nd","raw"])if(m[f])x[f]=1;out[k]=x}
+if(!Object.keys(out).length)throw Error("No months found");return out}
+const parse=s=>JSON.parse(s.slice(s.indexOf("{"),s.lastIndexOf("}")+1));
+const planner=()=>'<div class="pt">plan maker</div><textarea id="ask" placeholder="Your goals, free hours, exams, days off">'+esc(ask)+'</textarea><div class="bk"><button data-p="gen">Generate with AI</button><button data-p="copy">Copy prompt for any chatbot</button></div><textarea id="draft" placeholder="Plan JSON appears here. You can also paste it." aria-label="Plan JSON">'+esc(draft)+'</textarea><div class="bk"><button data-p="apply">Apply plan</button><button data-p="export">Export JSON</button><label class="mut sm">Import JSON <input type="file" id="file" accept=".json"></label></div><div class="ft">'+esc(pmsg)+'</div>';
+async function generate(){if(!RC){pmsg="In-app AI is not set up yet. Use Copy prompt instead.";return render()}
+pmsg="Generating…";render();try{if(!ai){const u="https://www.gstatic.com/firebasejs/13.5.1/firebase-";const[C,A]=await Promise.all([import(u+"app-check.js"),import(u+"ai.js")]);
+C.initializeAppCheck(F.app,{provider:new C.ReCaptchaEnterpriseProvider(RC),isTokenAutoRefreshEnabled:true});
+ai=A.getGenerativeModel(A.getAI(F.app,{backend:new A.GoogleAIBackend()}),{model:MODEL,generationConfig:{responseMimeType:"application/json"}})}
+const r=await ai.generateContent(prompt_()),p=clean(parse(r.response.text()));for(const k in p)p[k].raw=1;draft=JSON.stringify(p,null,1);pmsg="Check it, then press Apply plan."}catch(e){pmsg="Could not generate: "+e.message}render()}
+document.addEventListener("input",e=>{if(e.target.id=="ask")ask=e.target.value;if(e.target.id=="draft")draft=e.target.value});
+document.addEventListener("change",async e=>{if(e.target.id=="file"&&e.target.files[0]){let s=await e.target.files[0].text();try{const o=parse(s);if(typeof o.p=="string")s=o.p}catch(er){}draft=s;pmsg="Loaded. Press Apply plan.";render()}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const a=b.dataset.p;
+if(a=="gen")return generate();
+if(a=="copy"){navigator.clipboard.writeText(prompt_()).then(()=>{pmsg="Copied. Paste the chatbot's JSON reply below.";render()},()=>{draft=prompt_();pmsg="Copy the text from the box.";render()});return}
+if(a=="export"){const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([JSON.stringify(js("p",{}),null,1)],{type:"application/json"}));l.download="plan.json";l.click();return}
+try{const o=parse(draft),p=clean(o);if(!/"(nd|raw)"/.test(draft)&&!confirm("Replace these months in your plan?"))return;if(!/"nd"/.test(draft))for(const k in p)p[k].raw=1;put("p",JSON.stringify({...js("p",{}),...p}));pmsg="Plan applied."}catch(er){pmsg="That is not a valid plan: "+er.message}render()});
 
 applyTheme();render();start();
 </script>
