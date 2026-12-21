@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel=manifest href=manifest.json><meta name=theme-color content="#b45f00"></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel=manifest href=manifest.json><link rel=icon href=icon.svg type=image/svg+xml><link rel=apple-touch-icon href=icon-192.png><meta name=theme-color content="#b45f00"></head><body>
 <title>plan.sh</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="claude:search" content="Terminal-style daily plan dashboard for 21 Dec 2026 to 30 Apr 2027. Has a commit-graph style heatmap of every day, streak and best streak, core completion rate, hours done, a seven-day bar view, today’s checklist with a daily note, monthly goal progress, theme toggle and a copy/restore backup. Similar to a habit tracker or contribution graph.">
@@ -130,7 +130,7 @@ const t0=new Date();t0.setHours(0,0,0,0);
 function setup(){const c=js("cfg",null);if(c&&/^\d{4}-\d\d-\d\d$/.test(c.s)){const a=c.s.split("-");S=new Date(+a[0],a[1]-1,+a[2]);ti=Math.round((t0-S)/DAY);const ks=Object.keys(js("p",{})).filter(k=>/^\d{4}-\d\d$/.test(k)).sort(),l=ks.pop();let e=ti;CE=/^\d{4}-\d\d-\d\d$/.test(c.e||"")?Math.round((new Date(+c.e.slice(0,4),+c.e.slice(5,7)-1,+c.e.slice(8))-S)/DAY):-1;if(CE>=0)e=Math.max(e,CE);if(l)e=Math.max(e,Math.round((new Date(+l.slice(0,4),+l.slice(5),0)-S)/DAY));N=Math.min(900,Math.max(7,e+1));sel=Math.min(Math.max(ti,0),N-1)}else{S=null;N=0;ti=0;sel=0}}
 const fd=d=>d.toLocaleDateString("en",{day:"numeric",month:"short",year:"2-digit"});
 const tl=()=>'<div class="bk"><input id="sd" type="date" value="'+iso(S||new Date())+'" aria-label="Start date"><input id="cn" maxlength="30" placeholder="Checkpoint name" value="'+esc(js("cfg",{}).en||"").replace(/"/g,"&quot;")+'" aria-label="Checkpoint name"><input id="ce" type="date" value="'+(js("cfg",{}).e||"")+'" aria-label="Checkpoint date (optional)" title="Checkpoint date (optional)"><button data-a="start">'+(S?"Save timeline":"Start")+'</button></div>';
-const bkp=()=>'<section class="pn"><div class="pt">backup</div><div class="mut sm">Without sign-in, progress stays in this browser. Copy a backup to keep it safe, paste it here to restore on another device.</div><div class="bk"><button data-bk="copy">copy backup</button><button data-bk="load">restore from box</button></div><textarea id="bkbox" class="bkbox" placeholder="paste backup here" aria-label="Backup text"></textarea><div class="ft" id="bkmsg"></div></section>';
+const bkp=()=>{const sn=snaps()[0];return '<section class="pn"><div class="pt">backup</div><div class="mut sm">Without sign-in, progress stays in this browser. Copy or download a backup to keep it safe, paste or load it to restore on another device.</div><div class="bk"><button data-bk="copy">copy backup</button><button data-bk="dl">download file</button><button data-bk="load">restore from box</button><button data-bk="up">upload file</button>'+(sn?'<button data-bk="undo" aria-label="Undo last '+esc(sn.r)+'">undo last '+esc(sn.r)+'</button>':'')+'</div><textarea id="bkbox" class="bkbox" placeholder="paste backup here" aria-label="Backup text"></textarea><div class="ft" id="bkmsg"></div></section>'};
 function ld(k){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return[]}}
 function sv(k,v){put(k,JSON.stringify(v))}
 function day(d){P=js("p",{});const q=v=>String(v).replace(/[<>"&]/g,"");for(const m in P){const o=P[m];if(!o||typeof o!="object"){delete P[m];continue}o.n=q(o.n||"");o.goals=(o.goals||[]).map(q);for(const f of["all","wk","sa","su"])if(Array.isArray(o[f]))o[f]=o[f].map(r=>[q(r[0]),q(r[1]||"")])}const p=P[mk(d)]||{n:d.toLocaleDateString("en-IN",{month:"short",year:"numeric"}),all:[],goals:[]},w=d.getDay(),k=iso(d);const we=p.wk&&!p.raw?[p.wk[0]].concat(p.nd?[]:[p.wk[1]]):[];
@@ -156,16 +156,27 @@ const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"
 const KR=/^((?:[dgnlk]|tt):[\d-]+|c|p|cfg)$/;
 const TH=["auto","light","dark"];let th=ln("theme")||"auto";
 function applyTheme(){const r=document.documentElement;if(th=="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",th)}
-function backup(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^((?:[dgnlk]|tt):|c$|p$|cfg$)/.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return JSON.stringify(o)}
-function restore(txt){try{const o=JSON.parse(txt);let n=0;for(const k in o)if(/^((?:[dgnlk]|tt):[\d-]+|c|p|cfg)$/.test(k)&&typeof o[k]=="string"){try{put(k,o[k]);n++}catch(e){}}return n}catch(e){return-1}}
+function backup(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(KR.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return JSON.stringify({v:2,exported:new Date().toISOString(),data:o})}
+function snaps(){const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("snap:")){try{const o=JSON.parse(localStorage.getItem(k));if(o&&o.data)a.push({k,t:o.t,r:o.r,data:o.data})}catch(e){}}}}catch(e){}return a.sort((x,y)=>y.t-x.t)}
+function snapNow(r){try{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(KR.test(k))o[k]=localStorage.getItem(k)}const t=Date.now();localStorage.setItem("snap:"+t,JSON.stringify({t,r,data:o}));snaps().slice(5).forEach(x=>localStorage.removeItem(x.k))}catch(e){}}
+function bkParse(txt){let o;try{o=JSON.parse(txt)}catch(e){return null}if(!o||typeof o!="object"||Array.isArray(o)||(o.v!==undefined&&o.v!==2))return null;let d=o;if(o.v===2){d=o.data;if(!d||typeof d!="object"||Array.isArray(d))return null}const ok={};let bad=0,n=0;for(const k of Object.keys(d)){if(KR.test(k)&&typeof d[k]=="string"&&d[k].length<2e5){ok[k]=d[k];n++}else bad++}return{ok,bad,n}}
+function restoreTxt(txt){const r=bkParse(txt);if(!r||!r.n)return"that does not look like a backup.";const ks=Object.keys(r.ok),dy=ks.filter(k=>k[0]=="d"&&k[1]==":").length,tt=ks.filter(k=>k.startsWith("tt:")).length;
+if(!confirm("Restore "+r.n+" entries ("+dy+" checklist days, "+tt+" timer logs, "+(r.n-dy-tt)+" other)"+(r.bad?"; "+r.bad+" invalid skipped":"")+"?\nSame keys will be overwritten. A snapshot is saved first so you can undo."))return"cancelled.";
+snapNow("restore");for(const k in r.ok)put(k,r.ok[k]);setup();render();return"restored "+r.n+(r.n==1?" entry":" entries")+(r.bad?", skipped "+r.bad+" invalid":"")+"."}
+function undoSnap(){const sn=snaps()[0];if(!sn)return"nothing to undo.";if(!confirm("Undo last "+sn.r+" from "+new Date(sn.t).toLocaleString()+"?"))return"cancelled.";const cur={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(KR.test(k))cur[k]=localStorage.getItem(k)}let n=0;for(const k in cur)if(!(k in sn.data)&&cur[k]!==""){put(k,"");n++}for(const k in sn.data)if(cur[k]!==sn.data[k]){put(k,sn.data[k]);n++}try{localStorage.removeItem(sn.k)}catch(e){}setup();render();return"undone ("+n+" entries changed)."}
+function bkMsg(t){const m=document.getElementById("bkmsg");if(m)m.textContent=t}
+let DP=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();DP=e;if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()});addEventListener("appinstalled",()=>{DP=null;render()});
+const instBtn=()=>DP?'<button data-inst="1" aria-label="Install app">install</button>':"";
+const gate=()=>!!(FB&&!user&&!(ln("authed")&&ln("authed")==ln("owner")&&!navigator.onLine));
+
 function stats(){const last=Math.min(ti,N-1);let best=0,run=0,cd=0,el=0;
 for(let i=0;i<=last;i++){const d=at(i);if(lv(d)||!day(d).b.length)continue;const o=ok(d);if(i==ti&&!o)continue;el++;if(o){cd++;run++;best=Math.max(best,run)}else run=0}
 return{cur:run,best,rate:el?Math.round(100*cd/el):0,left:Math.max(0,(CE>=0?CE:N-1)-ti)}}
 const stat=(v,l)=>"<div><b>"+v+"</b><span>"+l+"</span></div>";
 function render(){
-  document.getElementById("tm").hidden=!!(FB&&!user);
-  if(FB&&!user){document.getElementById("app").innerHTML='<header class="hd"><b class="lg">plan.sh</b></header><p>Track your daily targets, keep a streak and compete with friends.</p>'+(ready?'<section class="pn" id="soc">'+social()+'</section>':'<p class="mut">Loading…</p>');return}
-  if(!S){document.getElementById("app").innerHTML='<header class="hd"><b class="lg">plan.sh</b><div class="tb"><button data-th="1" aria-label="Theme">'+th+'</button></div></header><section class="pn"><div class="pt">start</div><div class="mut sm">Nothing here yet. Pick a start date (and an optional checkpoint date), then build or import your plan below.</div>'+tl()+'</section><section class="pn">'+planner()+'</section>'+bkp()+'<section class="pn" id="soc">'+social()+'</section>';return}
+  document.getElementById("tm").hidden=gate();
+  if(gate()){document.getElementById("app").innerHTML='<header class="hd"><b class="lg">plan.sh</b></header><p>Track your daily targets, keep a streak and compete with friends.</p>'+(ready?'<section class="pn" id="soc">'+social()+'</section>':'<p class="mut">Loading…</p>');return}
+  if(!S){document.getElementById("app").innerHTML='<header class="hd"><b class="lg">plan.sh</b><div class="tb">'+instBtn()+'<button data-th="1" aria-label="Theme">'+th+'</button></div></header><section class="pn"><div class="pt">start</div><div class="mut sm">Nothing here yet. Pick a start date (and an optional checkpoint date), then build or import your plan below.</div>'+tl()+'</section><section class="pn">'+planner()+'</section>'+bkp()+'<section class="pn" id="soc">'+social()+'</section>';return}
   const base0=Math.min(Math.max(ti,0),N-1),s=stats(),d=at(sel),x=day(d),n=x.b.length;
   const m=done(d),nd=m.filter(Boolean).length,off=lv(d),left=LEAVE-lused(d);
   const gk="g:"+mk(d),g=ld(gk).filter(v=>v<x.p.goals.length);
@@ -188,7 +199,7 @@ function render(){
   const goals=x.p.goals.map((t,i)=>'<label class="g"><input type="checkbox" data-g="'+i+'"'+(g.includes(i)?" checked":"")+'><span class="t">'+t+"</span></label>").join("");
   const mp=Object.keys(P).map(k=>{const t=P[k].goals.length,m=ld("g:"+k).filter(v=>v<t).length;return '<div class="mp"><span>'+P[k].n.slice(0,3)+'</span><div class="bar"><i style="width:'+Math.round(100*m/(t||1))+'%"></i></div><span>'+m+"/"+t+"</span></div>"}).join("");
   document.getElementById("app").innerHTML=
-  '<header class="hd"><div><b class="lg">plan.sh</b> <span class="mut sm">'+fd(at(0))+" → "+fd(at(N-1))+'</span></div><div class="tb"><span class="mut sm">day '+dn+"/"+N+'</span><button data-th="1" aria-label="Theme">'+th+"</button></div></header>"+
+  '<header class="hd"><div><b class="lg">plan.sh</b> <span class="mut sm">'+fd(at(0))+" → "+fd(at(N-1))+'</span></div><div class="tb"><span class="mut sm">day '+dn+"/"+N+'</span>'+instBtn()+'<button data-th="1" aria-label="Theme">'+th+"</button></div></header>"+
   '<section class="st">'+stat(s.cur,"streak")+stat(s.best,"best")+stat(s.rate+"%","rate")+stat(s.left,CE>=0&&js("cfg",{}).en?"to "+esc(js("cfg",{}).en).slice(0,14):"days left")+"</section>"+(sel==ti&&ti>=0?sc():"")+
   '<section class="pn"><div class="dh"><button data-n="-1"'+(sel<=0?" disabled":"")+' aria-label="Previous day">‹</button><div><b>'+d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"})+'</b><div class="mut sm">'+x.p.n+tag+' · '+nd+"/"+n+' · <span class="hrs">'+fh(hh[0])+"/"+fh(hh[1])+'</span></div></div><button data-n="1"'+(sel>=N-1?" disabled":"")+' aria-label="Next day">›</button></div><div class="msg">'+msg+"</div>"+rows+'<div class="bk"><input id="nt" placeholder="Add your own daily target" maxlength="80" aria-label="New target"><button data-a="add">Add target</button><button data-a="leave"'+(!off&&(left<=0||sel<ti-1)?" disabled":"")+'>'+(off?"Cancel leave":"Take leave ("+left+" left this month)")+'</button></div>'+js("c",[]).filter(c=>!c.to||c.to>=iso(d)).map(c=>'<div class="bk"><button data-rm="'+c.id+'">Remove “'+esc(c.t)+'”</button></div>').join("")+(sel!=base0?'<div class="bk"><button data-n="today">jump to today</button></div>':"")+'<div class="pt" style="margin-top:14px">note</div><textarea id="note" data-note="1" rows="2" placeholder="what got done, what blocked you">'+esc(ln("n:"+iso(d)))+"</textarea></section>"+
   '<section class="pn"><div class="pt">activity</div><div class="ml" style="grid-template-columns:repeat('+Math.ceil(N/7)+',1fr)">'+ml+'</div><div class="hm">'+h+'</div><div class="lgd"><span>less</span><i class="sw l0"></i><i class="sw l1"></i><i class="sw l2"></i><i class="sw l3"></i><i class="sw l4"></i><span>more</span><span class="sp"></span><span><i class="sw l4 k"></i> counted</span><span><i class="sw l0 m"></i> missed</span></div></section>'+
@@ -208,12 +219,17 @@ document.addEventListener("change",e=>{
   let c=ld(k);c=t.checked?[...new Set([...c,i])]:c.filter(v=>v!==i);sv(k,c);render();
 });
 document.addEventListener("click",e=>{
-  const bt=e.target.closest("[data-th],[data-bk]");
+  const bt=e.target.closest("[data-th],[data-bk],[data-inst]");
+  if(bt&&bt.dataset.inst&&DP){const q=DP;q.prompt();q.userChoice.finally(()=>{DP=null;render()});return}
   if(bt&&bt.dataset.th){th=TH[(TH.indexOf(th)+1)%3];sn("theme",th=="auto"?"":th);applyTheme();render();return}
   if(bt&&bt.dataset.bk){const bx=document.getElementById("bkbox"),mg=document.getElementById("bkmsg");
-    if(bt.dataset.bk=="copy"){bx.value=backup();bx.select();let p;try{p=navigator.clipboard.writeText(bx.value)}catch(er){}
+    const w=bt.dataset.bk;
+    if(w=="copy"){bx.value=backup();bx.select();let p;try{p=navigator.clipboard.writeText(bx.value)}catch(er){}
       Promise.resolve(p).then(()=>{mg.textContent="copied. keep it somewhere safe."},()=>{mg.textContent="select the text above and copy it."})}
-    else{const n=restore(bx.value);if(n<0)mg.textContent="that does not look like a backup.";else{setup();render();document.getElementById("bkmsg").textContent="restored "+n+" entries."}}
+    else if(w=="dl"){const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([backup()],{type:"application/json"}));l.download="plansh-backup-"+iso(new Date())+".json";l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1e4);mg.textContent="file downloaded."}
+    else if(w=="up"){const f=document.createElement("input");f.type="file";f.accept=".json,application/json";f.onchange=()=>{const x=f.files[0];if(!x)return;if(x.size>5e6){bkMsg("file too large.");return}const r=new FileReader();r.onload=()=>bkMsg(restoreTxt(String(r.result)));r.onerror=()=>bkMsg("could not read the file.");r.readAsText(x)};f.click()}
+    else if(w=="undo"){bkMsg(undoSnap())}
+    else{bkMsg(restoreTxt(bx.value))}
     return}
   const b=e.target.closest("[data-d],[data-n]");if(!b)return;
   if(b.dataset.d!==undefined)sel=+b.dataset.d;
@@ -248,16 +264,16 @@ if(!FB)return;try{const u="https://www.gstatic.com/firebasejs/13.5.1/firebase-";
 const[A,U,S]=await Promise.all(["app","auth","firestore"].map(n=>import(u+n+".js")));
 const app=A.initializeApp(FB);F={app,...U,...S,auth:U.getAuth(app),db:S.initializeFirestore(app,{localCache:S.persistentLocalCache()})};
 U.onAuthStateChanged(F.auth,x=>{
- if(x){const o=ln("owner");if(o&&o!=x.uid){Object.keys(localStorage).filter(k=>/^((?:[dgnlk]|tt):|c$|p$|cfg$|ts$|room$|tm$)/.test(k)).forEach(k=>localStorage.removeItem(k));TM=null;loop()}localStorage.setItem("owner",x.uid)}
+ if(x){const o=ln("owner");if(o&&o!=x.uid){Object.keys(localStorage).filter(k=>/^((?:[dgnlk]|tt):|c$|p$|cfg$|ts$|room$|tm$|authed$)/.test(k)||k.startsWith("snap:")).forEach(k=>localStorage.removeItem(k));TM=null;loop()}localStorage.setItem("owner",x.uid);localStorage.setItem("authed",x.uid)}
  user=x;CH=[];ready=true;watch();render()})}catch(e){ready=true;status="Could not load sign-in. Check your connection and reload.";render()}}
-addEventListener("online",paint);addEventListener("offline",paint);
+addEventListener("online",()=>{if(FB&&!F){status="";start()}else if(!user)render();else{share();paint()}});addEventListener("offline",()=>{if(!user)render()});addEventListener("online",paint);addEventListener("offline",paint);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a],[data-rm]");if(!b||b.disabled)return;const a=b.dataset.a,d=at(sel),today=iso(at(Math.max(ti,0)));
 if(a=='start'){const v=document.getElementById('sd').value;if(/^\d{4}-\d\d-\d\d$/.test(v)){put('cfg',JSON.stringify({s:v,e:document.getElementById('ce').value||'',en:document.getElementById('cn').value.trim()}));setup();render()}}
  else if(b.dataset.rm){sv("c",js("c",[]).map(c=>c.id==b.dataset.rm?{...c,to:iso(new Date(t0-DAY))}:c));render()}
 else if(a=="add"){const v=document.getElementById("nt").value.trim();if(v){sv("c",js("c",[]).concat({id:Date.now(),t:v,from:today}));render()}}
 else if(a=="leave"){put("l:"+iso(d),lv(d)?"":"1");render()}
 else if(a=="in")F.signInWithPopup(F.auth,new F.GoogleAuthProvider()).catch(fail);
-else if(a=="out")F.signOut(F.auth);
+else if(a=="out"){try{localStorage.removeItem("authed")}catch(er){}F.signOut(F.auth)}
 else if(a=="srt"){BS=BS=="sec"?"wk":"sec";b.blur();paint()}
 else if(a=="join"){const v=document.getElementById("room").value.trim().toLowerCase();if(!/^[a-z0-9-]{6,40}$/.test(v)){status="Use 6 to 40 letters, numbers or dashes.";b.blur();paint();return}try{localStorage.setItem("room",v)}catch(er){}status="";watch();share();b.blur();paint()}});
 
@@ -292,7 +308,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b
 if(a=="gen")return generate();
 if(a=="copy"){navigator.clipboard.writeText(prompt_()).then(()=>{pmsg="Copied. Paste the chatbot's JSON reply below.";render()},()=>{draft=prompt_();pmsg="Copy the text from the box.";render()});return}
 if(a=="export"){const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([JSON.stringify(js("p",{}),null,1)],{type:"application/json"}));l.download="plan.json";l.click();return}
-try{let o=parse(draft);if(typeof o.p=="string")o=JSON.parse(o.p);const p=clean(o);if(!/"(nd|raw)"/.test(draft)&&!confirm("Replace these months in your plan?"))return;if(!/"nd"/.test(draft))for(const k in p)p[k].raw=1;put("p",JSON.stringify({...js("p",{}),...p}));setup();pmsg=S?"Plan applied.":"Plan saved. Now set a start date above and press Start."}catch(er){pmsg="That is not a valid plan: "+er.message}render()});
+try{let o=parse(draft);if(typeof o.p=="string")o=JSON.parse(o.p);const p=clean(o);if(!/"(nd|raw)"/.test(draft)&&!confirm("Replace these months in your plan?"))return;if(!/"nd"/.test(draft))for(const k in p)p[k].raw=1;snapNow("plan apply");put("p",JSON.stringify({...js("p",{}),...p}));setup();pmsg=S?"Plan applied.":"Plan saved. Now set a start date above and press Start."}catch(er){pmsg="That is not a valid plan: "+er.message}render()});
 
 (()=>{const el=document.getElementById("tm"),M=[25,45,60,15];let mi=0,rem=M[0]*60,iv=0,end=0;const T=document.title;
 const f=()=>pad(Math.floor(rem/60))+":"+pad(rem%60);
