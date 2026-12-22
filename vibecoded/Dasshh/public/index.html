@@ -331,11 +331,11 @@ async function kick(id){const r=ln("room");if(!confirm("Remove this member? They
 /* old users/{uid}.kv is read but never written or deleted; anything missing from the new docs is copied up */
 function merge(A,M){const d=A.data()||{},now={...d.u};M.docs.forEach(x=>Object.assign(now,x.data().kv));
 const t=js("ts",{});let changed=false;
-for(const src of[d.kv||{},now])for(const k in src){const e=src[k];if(KR.test(k)&&e&&typeof e.v=="string"&&e.v.length<2e5&&e.t>(t[k]||0)){try{localStorage.setItem(k,e.v)}catch(x){}t[k]=e.t;changed=true}}
-const up={};if(!A.metadata.fromCache&&!M.metadata.fromCache){Object.keys(localStorage).filter(k=>KR.test(k)).forEach(k=>{if(!t[k])t[k]=Date.now();if(!now[k]||t[k]>now[k].t)up[k]={v:ln(k),t:t[k]}});status="Synced "+new Date().toLocaleTimeString()}
+for(const src of[d.kv||{},now])for(const k in src){const e=src[k];if(SK(k)&&e&&typeof e.v=="string"&&e.v.length<2e5&&e.t>(t[k]||0)){try{localStorage.setItem(k,e.v)}catch(x){}t[k]=e.t;changed=true}}
+const up={};if(!A.metadata.fromCache&&!M.metadata.fromCache){Object.keys(localStorage).filter(SK).forEach(k=>{if(!t[k])t[k]=Date.now();if(!now[k]||t[k]>now[k].t)up[k]={v:ln(k),t:t[k]}});status="Synced "+new Date().toLocaleTimeString()}
 try{localStorage.setItem("ts",JSON.stringify(t))}catch(x){}
 if(Object.keys(up).length)push(up);else share();
-if(changed){setup();if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()}paint()}
+if(changed){loadT();setup();if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()}paint()}
 function watch(){unsub.forEach(u=>u());unsub=[];board=[];RM=null;if(!user)return;
  let A=null,M=null;const o={includeMetadataChanges:true},sync=()=>{if(A&&M)merge(A,M)};
  unsub.push(F.onSnapshot(F.doc(F.db,"users",user.uid),o,s=>{A=s;sync()},fail),F.onSnapshot(F.collection(F.db,"users",user.uid,"months"),o,q=>{M=q;sync()},fail));
@@ -440,7 +440,10 @@ const other=Math.floor(dtot()/1e3)-all.reduce((a,x)=>a+spent(x,lt),0)-(TM&&TM.da
 return '<section class="sd"><div class="read"><div class="lab"><span>Study today</span><em>'+(TM?esc((named(TM.key)||{}).n||""):"")+'</em></div><b class="big" id="dt">'+ft(dtot())+'</b><div class="ticks" aria-hidden="true">'+"<i></i>".repeat(60)+'</div><button class="foc" data-focus="1">'+ic("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5")+'Focus mode</button></div>'+(all.length?'<ul class="subs">'+all.map(row).join("")+'</ul>':'<div class="empty">'+fig("empty")+'<p>No goals for this month. Add them on the Plan tab, or import a plan there.</p></div>')+(other>0?'<div class="ft">Other time logged today: '+fm(other*1e3)+'</div>':"")+'</section>'};
 const ses=()=>TM.accumulatedMs+(TM.startedAt?Date.now()-TM.startedAt:0);
 const lg=(dt,k)=>js("tt:"+dt,{})[k]||0;
-const svT=()=>{try{TM?localStorage.setItem("tm",JSON.stringify(TM)):localStorage.removeItem("tm")}catch(e){}};
+/* The running timer syncs too; "null" means stopped, so a stop reaches other devices. */
+const svT=()=>{const v=JSON.stringify(TM);if((localStorage.getItem("tm")||"null")!=v)put("tm",v)};
+const SK=k=>k=="tm"||KR.test(k);
+function loadT(){const v=js("tm",null);TM=v&&/^\d{4}-\d\d-\d\d$/.test(v.date)&&/^([uic]\d+|s)$/.test(v.key)?v:null;if(!TM)document.title=T0;loop()}
 const loop=()=>{clearInterval(iv);iv=TM&&TM.startedAt?setInterval(upd,500):0};
 /* Splits at local midnight; one stretch is capped at 12 h. */
 const MAXS=432e5;
