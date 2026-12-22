@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel=manifest href=manifest.json><link rel=icon href=icon.svg type=image/svg+xml><link rel=apple-touch-icon href=icon-192.png><meta name=theme-color content="#b45f00"></head><body>
-<title>plan.sh</title>
+<title>dash</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="claude:search" content="Terminal-style daily plan dashboard for 21 Dec 2026 to 30 Apr 2027. Has a commit-graph style heatmap of every day, streak and best streak, core completion rate, hours done, a seven-day bar view, today’s checklist with a daily note, monthly goal progress, theme toggle and a copy/restore backup. Similar to a habit tracker or contribution graph.">
 <style>
@@ -175,8 +175,8 @@ return{cur:run,best,rate:el?Math.round(100*cd/el):0,left:Math.max(0,(CE>=0?CE:N-
 const stat=(v,l)=>"<div><b>"+v+"</b><span>"+l+"</span></div>";
 function render(){
   document.getElementById("tm").hidden=gate();
-  if(gate()){document.getElementById("app").innerHTML='<header class="hd"><b class="lg">plan.sh</b></header><p>Track your daily targets, keep a streak and compete with friends.</p>'+(ready?'<section class="pn" id="soc">'+social()+'</section>':'<p class="mut">Loading…</p>');return}
-  if(!S){document.getElementById("app").innerHTML='<header class="hd"><b class="lg">plan.sh</b><div class="tb">'+instBtn()+'<button data-th="1" aria-label="Theme">'+th+'</button></div></header><section class="pn"><div class="pt">start</div><div class="mut sm">Nothing here yet. Pick a start date (and an optional checkpoint date), then build or import your plan below.</div>'+tl()+'</section><section class="pn">'+planner()+'</section>'+bkp()+'<section class="pn" id="soc">'+social()+'</section>';return}
+  if(gate()){document.getElementById("app").innerHTML='<header class="hd"><b class="lg">dash</b></header><p>Track your daily targets, keep a streak and compete with friends.</p>'+(ready?'<section class="pn" id="soc">'+social()+'</section>':'<p class="mut">Loading…</p>');return}
+  if(!S){document.getElementById("app").innerHTML='<header class="hd"><b class="lg">dash</b><div class="tb">'+instBtn()+'<button data-th="1" aria-label="Theme">'+th+'</button></div></header><section class="pn"><div class="pt">start</div><div class="mut sm">Nothing here yet. Pick a start date (and an optional checkpoint date), then build or import your plan below.</div>'+tl()+'</section><section class="pn">'+planner()+'</section>'+bkp()+'<section class="pn" id="soc">'+social()+'</section>';return}
   const base0=Math.min(Math.max(ti,0),N-1),s=stats(),d=at(sel),x=day(d),n=x.b.length;
   const m=done(d),nd=m.filter(Boolean).length,off=lv(d),left=LEAVE-lused(d);
   const gk="g:"+mk(d),g=ld(gk).filter(v=>v<x.p.goals.length);
@@ -199,7 +199,7 @@ function render(){
   const goals=x.p.goals.map((t,i)=>'<label class="g"><input type="checkbox" data-g="'+i+'"'+(g.includes(i)?" checked":"")+'><span class="t">'+t+"</span></label>").join("");
   const mp=Object.keys(P).map(k=>{const t=P[k].goals.length,m=ld("g:"+k).filter(v=>v<t).length;return '<div class="mp"><span>'+P[k].n.slice(0,3)+'</span><div class="bar"><i style="width:'+Math.round(100*m/(t||1))+'%"></i></div><span>'+m+"/"+t+"</span></div>"}).join("");
   document.getElementById("app").innerHTML=
-  '<header class="hd"><div><b class="lg">plan.sh</b> <span class="mut sm">'+fd(at(0))+" → "+fd(at(N-1))+'</span></div><div class="tb"><span class="mut sm">day '+dn+"/"+N+'</span>'+instBtn()+'<button data-th="1" aria-label="Theme">'+th+"</button></div></header>"+
+  '<header class="hd"><div><b class="lg">dash</b> <span class="mut sm">'+fd(at(0))+" → "+fd(at(N-1))+'</span></div><div class="tb"><span class="mut sm">day '+dn+"/"+N+'</span>'+instBtn()+'<button data-th="1" aria-label="Theme">'+th+"</button></div></header>"+
   '<section class="st">'+stat(s.cur,"streak")+stat(s.best,"best")+stat(s.rate+"%","rate")+stat(s.left,CE>=0&&js("cfg",{}).en?"to "+esc(js("cfg",{}).en).slice(0,14):"days left")+"</section>"+(sel==ti&&ti>=0?sc():"")+
   '<section class="pn"><div class="dh"><button data-n="-1"'+(sel<=0?" disabled":"")+' aria-label="Previous day">‹</button><div><b>'+d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"})+'</b><div class="mut sm">'+x.p.n+tag+' · '+nd+"/"+n+' · <span class="hrs">'+fh(hh[0])+"/"+fh(hh[1])+'</span></div></div><button data-n="1"'+(sel>=N-1?" disabled":"")+' aria-label="Next day">›</button></div><div class="msg">'+msg+"</div>"+rows+'<div class="bk"><input id="nt" placeholder="Add your own daily target" maxlength="80" aria-label="New target"><button data-a="add">Add target</button><button data-a="leave"'+(!off&&(left<=0||sel<ti-1)?" disabled":"")+'>'+(off?"Cancel leave":"Take leave ("+left+" left this month)")+'</button></div>'+js("c",[]).filter(c=>!c.to||c.to>=iso(d)).map(c=>'<div class="bk"><button data-rm="'+c.id+'">Remove “'+esc(c.t)+'”</button></div>').join("")+(sel!=base0?'<div class="bk"><button data-n="today">jump to today</button></div>':"")+'<div class="pt" style="margin-top:14px">note</div><textarea id="note" data-note="1" rows="2" placeholder="what got done, what blocked you">'+esc(ln("n:"+iso(d)))+"</textarea></section>"+
   '<section class="pn"><div class="pt">activity</div><div class="ml" style="grid-template-columns:repeat('+Math.ceil(N/7)+',1fr)">'+ml+'</div><div class="hm">'+h+'</div><div class="lgd"><span>less</span><i class="sw l0"></i><i class="sw l1"></i><i class="sw l2"></i><i class="sw l3"></i><i class="sw l4"></i><span>more</span><span class="sp"></span><span><i class="sw l4 k"></i> counted</span><span><i class="sw l0 m"></i> missed</span></div></section>'+
@@ -226,7 +226,7 @@ document.addEventListener("click",e=>{
     const w=bt.dataset.bk;
     if(w=="copy"){bx.value=backup();bx.select();let p;try{p=navigator.clipboard.writeText(bx.value)}catch(er){}
       Promise.resolve(p).then(()=>{mg.textContent="copied. keep it somewhere safe."},()=>{mg.textContent="select the text above and copy it."})}
-    else if(w=="dl"){const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([backup()],{type:"application/json"}));l.download="plansh-backup-"+iso(new Date())+".json";l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1e4);mg.textContent="file downloaded."}
+    else if(w=="dl"){const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([backup()],{type:"application/json"}));l.download="dash-backup-"+iso(new Date())+".json";l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1e4);mg.textContent="file downloaded."}
     else if(w=="up"){const f=document.createElement("input");f.type="file";f.accept=".json,application/json";f.onchange=()=>{const x=f.files[0];if(!x)return;if(x.size>5e6){bkMsg("file too large.");return}const r=new FileReader();r.onload=()=>bkMsg(restoreTxt(String(r.result)));r.onerror=()=>bkMsg("could not read the file.");r.readAsText(x)};f.click()}
     else if(w=="undo"){bkMsg(undoSnap())}
     else{bkMsg(restoreTxt(bx.value))}
@@ -368,7 +368,7 @@ function newDay(){const n=new Date();n.setHours(0,0,0,0);if(+n==+t0)return;const
 function fin(){if(!TM)return;roll();const o=js("tt:"+TM.date,{}),n=Math.min(86400,(o[TM.key]||0)+Math.round(ses()/1e3));if(n>0){o[TM.key]=n;put("tt:"+TM.date,JSON.stringify(o))}TM=null;svT();loop();document.title=T0}
 function tick(dt,key){if(key=="s")return;const k=(key[0]=="i"?"d:":"k:")+dt;sv(k,[...new Set([...ld(k),+key.slice(1)])])}
 function ping(){try{navigator.vibrate([300,100,300])}catch(x){}try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.start();o.stop(a.currentTime+.4)}catch(x){}
- try{navigator.serviceWorker.ready.then(r=>r.showNotification("plan.sh",{body:"Timer done. Target ticked."})).catch(()=>{})}catch(x){}document.title="done · "+T0}
+ try{navigator.serviceWorker.ready.then(r=>r.showNotification("dash",{body:"Timer done. Target ticked."})).catch(()=>{})}catch(x){}document.title="done · "+T0}
 function upd(){newDay();roll();if(!TM)return;if(TM.mode=="down"&&lg(TM.date,TM.key)*1e3+ses()>=TM.targetMs){const dt=TM.date,k=TM.key;fin();tick(dt,k);ping();render();return}
  const s=tv(),n=document.getElementById("rt"),e2=document.getElementById("dt");if(n)n.textContent=s;if(e2)e2.textContent=ft(dtot());if(TM.startedAt&&Date.now()-lsh>6e4){lsh=Date.now();share()}document.title=s+" · "+T0}
 function go(key,ms){newDay();roll();const dt=iso(at(sel));if(TM&&(TM.date!=dt||TM.key!=key))fin();
