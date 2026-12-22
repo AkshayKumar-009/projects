@@ -340,6 +340,7 @@ for(const src of[d.kv||{},now])for(const k in src){const e=src[k];if(SK(k)&&e&&t
 const up={};if(!A.metadata.fromCache&&!M.metadata.fromCache){Object.keys(localStorage).filter(SK).forEach(k=>{if(!t[k])t[k]=Date.now();if(!now[k]||t[k]>now[k].t)up[k]={v:ln(k),t:t[k]}});status="Synced "+new Date().toLocaleTimeString()}
 try{localStorage.setItem("ts",JSON.stringify(t))}catch(x){}
 if(Object.keys(up).length)push(up);else share();
+if(changed)bank(TM,t.tm);
 if(changed){loadT();setup();if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()}if((ln("room")||"")!=room)setTimeout(watch);paint()}
 /* Online means Firestore is confirming with the server, not just that the device has a network. */
 function link(){const v=Object.values(net);return !navigator.onLine?"Offline. Changes upload when you reconnect.":dead?"Sync stopped. Reload to retry.":v.length<2?"Connecting…":v.some(m=>m.fromCache)?"Not connected to the cloud. Changes upload when you reconnect.":v.some(m=>m.hasPendingWrites)?"Syncing…":"Online"}
@@ -460,6 +461,11 @@ while(TM.date<iso(new Date(end))){const a=TM.date.split("-"),next=new Date(+a[0]
 if(TM.startedAt&&end<now){addT(w,TM.accumulatedMs+end-TM.startedAt);TM=null;loop();document.title=T0}
 svT();if(Object.keys(w).length)putMany(w)}
 function newDay(){const n=new Date();n.setHours(0,0,0,0);if(+n==+t0)return;const was=sel==ti,old=sel;t0=n;setup();if(!was)sel=Math.min(old,Math.max(N-1,0));render()}
+/* Sync replaced a running timer with one this device didn't stop: save its time first. */
+function bank(o,at){const n=js("tm",null);if(!o||!o.startedAt||(n&&n.id===o.id)||ln("tx:"+o.date+":"+(o.id||o.startedAt.toString(36))))return;
+const end=Math.min((n&&n.startedAt)||at||0,Date.now(),o.startedAt+MAXS);if(!(end>o.startedAt))return;const keep=TM,w={};TM={...o};
+while(TM.date<iso(new Date(end))){const a=TM.date.split("-"),next=new Date(+a[0],a[1]-1,+a[2]+1),mid=+next;addT(w,TM.accumulatedMs+Math.max(0,mid-TM.startedAt));TM.startedAt=Math.max(TM.startedAt,mid);TM.date=iso(next);TM.accumulatedMs=0}
+addT(w,TM.accumulatedMs+Math.max(0,end-TM.startedAt));TM=keep;putMany(w)}
 function fin(){roll();if(!TM)return;const w={};addT(w,ses());TM=null;svT();loop();document.title=T0;putMany(w)}
 function upd(){newDay();const had=!!TM;roll();if(!TM){if(had)render();return}
 const n=document.getElementById("rt"),e=document.getElementById("dt"),t=iso(new Date()),s=fm(spent(find(TM.key)||{keys:[TM.key]},tt(t))*1e3+ses());if(n)n.textContent=s;if(e)e.textContent=ft(dtot());if(Date.now()-lsh>=3e5){lsh=Date.now();share()}document.title=s+" · "+T0}
