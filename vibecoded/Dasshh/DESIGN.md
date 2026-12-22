@@ -20,7 +20,7 @@ Tokens live at the top of the `<style>` block in `public/index.html`. Vanilla CS
 `--l0`..`--l4` and `--miss` colour the Plan screen's heatmap.
 
 - `--acc` is `--fg` when idle. While a subject runs, `html[data-subj="0..5"]` sets it to that subject's colour, with a 0.35s cross-fade.
-- A subject's colour is its position in the stored list, modulo 6. Nothing is saved, so data formats are unchanged.
+- A subject is a goal of the current month; its colour is its position in that list, modulo 6. Nothing is saved, so data formats are unchanged.
 - Text on a filled subject colour uses `--bg`.
 - Theme: `auto` follows the system; `data-theme` forces light or dark.
 
@@ -34,12 +34,13 @@ Tokens live at the top of the `<style>` block in `public/index.html`. Vanilla CS
 - Touch targets at least 48px; radius 6px on Timer controls.
 - Safe-area insets on page, tab bar and focus mode.
 - Bottom tab bar: fixed, three equal tabs, icon above label, 2px accent rule on the current one.
-- Timer: header, readout panel (label, subject, digits, 60 seconds ticks, Focus mode), subject rows, add subject.
-- Subject row: 48px play/stop, name over time, rename, archive. No cards around rows.
+- Timer: header, readout panel (label, subject, digits, 60 seconds ticks, Focus mode), subject rows.
+- Subject row: 48px play/stop, name over time. No cards around rows.
 - Focus mode: full screen; subject, stacked HH MM SS (one line in landscape), total, Stop/Resume and Exit. Holds a screen wake lock and re-takes it when the page becomes visible.
 
 ## Motion
-Only the accent cross-fade, button press and focus fade-in. `prefers-reduced-motion` turns all of them off.
+Only the accent cross-fade, button press, focus fade-in and the goal toast. `prefers-reduced-motion` turns all of them off.
 
-## Not yet restyled
-Plan and Group screens pick up the tokens and fonts only.
+## Plan, Group, figures
+- Same 6px radius and hairlines, no shadows or gradients. Heatmap shade is the share of targets ticked, not time.
+- Three inline line figures (empty, goal reached, sign-in); accent on one part each. Ticking a goal shows a 2s toast.
