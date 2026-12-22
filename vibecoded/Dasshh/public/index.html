@@ -465,7 +465,7 @@ function upd(){newDay();const had=!!TM;roll();if(!TM){if(had)render();return}
 const n=document.getElementById("rt"),e=document.getElementById("dt"),t=iso(new Date()),s=fm(spent(find(TM.key)||{keys:[TM.key]},tt(t))*1e3+ses());if(n)n.textContent=s;if(e)e.textContent=ft(dtot());if(Date.now()-lsh>=3e5){lsh=Date.now();share()}document.title=s+" · "+T0}
 function go(k){newDay();const same=TM&&TM.key==k;fin();if(!same){TM={date:iso(new Date()),key:k,startedAt:Date.now(),accumulatedMs:0,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)};svT();loop()}lsh=Date.now();share();render();upd()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-run],[data-tab]");if(!b)return;const q=b.dataset;
-if(q.tab){TAB=q.tab;return render()}
+if(q.tab){if(q.tab!=HOME){if(!history.state)history.pushState({d:1},"")}else if(history.state)history.back();TAB=q.tab;return render()}
 if(q.run){const x=find(q.run),m=js("gid",{});if(x&&!m[x.q])sv("gid",{...m,[x.q]:x.id});return go(q.run)}});
 document.addEventListener("visibilitychange",upd);setInterval(upd,6e4);
 /* View only: accent, seconds ticks, focus mode. Reads TM, never writes it. */
@@ -478,8 +478,8 @@ $("fname").textContent=x?x.n:"Study today";$("fbig").innerHTML=ft(ms).split(":")
 $("ftot").textContent=x?"Study today "+ft(dtot()):"";$("fgo").hidden=!x;$("fgo").textContent=TM?"Stop":"Resume"}
 async function wake(){if(fo.hidden||document.visibilityState!="visible"||(lock&&!lock.released))return;
 try{const l=await navigator.wakeLock.request("screen");if(fo.hidden)return l.release();lock=l;$("fnote").textContent=""}catch(e){$("fnote").textContent="The screen may sleep on this device."}}
-function openFocus(){fo.hidden=false;$("app").inert=true;view();wake();const f=fo.requestFullscreen&&fo.requestFullscreen();if(f)f.catch(()=>{});$("fx").focus()}
-function closeFocus(){if(fo.hidden)return;fo.hidden=true;$("app").inert=false;if(lock){lock.release().catch(()=>{});lock=null}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});const b=document.querySelector("[data-focus]");if(b)b.focus()}
+function openFocus(){history.pushState({f:1},"");fo.hidden=false;$("app").inert=true;view();wake();const f=fo.requestFullscreen&&fo.requestFullscreen();if(f)f.catch(()=>{});$("fx").focus()}
+function closeFocus(){if(fo.hidden)return;fo.hidden=true;if(history.state&&history.state.f)history.back();$("app").inert=false;if(lock){lock.release().catch(()=>{});lock=null}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});const b=document.querySelector("[data-focus]");if(b)b.focus()}
 document.addEventListener("click",e=>{if(e.target.closest("[data-focus]"))openFocus()});
 $("fx").onclick=closeFocus;$("fgo").onclick=()=>{const k=TM?TM.key:lastKey;if(k)go(k);view()};
 document.addEventListener("keydown",e=>{if(e.key=="Escape")closeFocus()});
@@ -487,6 +487,8 @@ document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement
 document.addEventListener("visibilitychange",wake);
 new MutationObserver(view).observe($("app"),{childList:true});
 paintT=setInterval(view,250);
+/* Android back: leave focus first, then return to the first tab. */
+const HOME=TAB;addEventListener("popstate",e=>{closeFocus();if(!e.state&&TAB!=HOME){TAB=HOME;render()}});
 setup();if(TM&&(TM.key[0]!="u"||!TM.startedAt))fin();applyTheme();render();loop();upd();start();
 </script>
 
