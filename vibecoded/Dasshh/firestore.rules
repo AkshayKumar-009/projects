@@ -18,7 +18,9 @@ service cloud.firestore {
         && request.resource.data.banned is list && request.resource.data.banned.size() <= 200;
       match /members/{uid} {
         function room() { return /databases/$(database)/documents/rooms/$(r); }
-        allow read: if request.auth != null;
+        allow read: if request.auth != null && (!exists(room())
+          || (!(request.auth.uid in get(room()).data.banned)
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.u.room.v == r));
         allow delete: if request.auth != null && (request.auth.uid == uid
           || (exists(room()) && get(room()).data.owner == request.auth.uid));
         allow create, update: if request.auth != null && request.auth.uid == uid
