@@ -450,16 +450,16 @@ function loadT(){const v=js("tm",null);TM=v&&/^\d{4}-\d\d-\d\d$/.test(v.date)&&/
 const loop=()=>{clearInterval(iv);iv=TM&&TM.startedAt?setInterval(upd,500):0};
 /* Splits at local midnight; one stretch is capped at 12 h. */
 const MAXS=432e5;
-function addT(w,ms){const k="tt:"+TM.date,o=js(k,{}),n=Math.min(86400,(+o[TM.key]||0)+Math.round(ms/1e3));if(n>0){o[TM.key]=n;w[k]=JSON.stringify(o)}}
+function addT(w,ms){const k="tt:"+TM.date,o=js(k,{}),c=+o[TM.key]||0,x=Math.round(ms/1e3),n=Math.min(86400,TM.base>=0?Math.max(c,TM.base+x):c+x);if(n>0){o[TM.key]=n;w[k]=JSON.stringify(o)}}
 function roll(){if(!TM)return;const now=Date.now(),end=TM.startedAt?Math.min(now,TM.startedAt+MAXS):now,w={};
-while(TM.date<iso(new Date(end))){const a=TM.date.split("-"),next=new Date(+a[0],a[1]-1,+a[2]+1),mid=+next,mv=TM.startedAt&&TM.startedAt<mid;addT(w,TM.accumulatedMs+(mv?mid-TM.startedAt:0));if(mv)TM.startedAt=mid;TM.date=iso(next);TM.accumulatedMs=0}
+while(TM.date<iso(new Date(end))){const a=TM.date.split("-"),next=new Date(+a[0],a[1]-1,+a[2]+1),mid=+next,mv=TM.startedAt&&TM.startedAt<mid;addT(w,TM.accumulatedMs+(mv?mid-TM.startedAt:0));if(mv)TM.startedAt=mid;TM.date=iso(next);TM.accumulatedMs=0;TM.base=lg(TM.date,TM.key)}
 if(TM.startedAt&&end<now){addT(w,TM.accumulatedMs+end-TM.startedAt);TM=null;loop();document.title=T0}
 svT();if(Object.keys(w).length)putMany(w)}
 function newDay(){const n=new Date();n.setHours(0,0,0,0);if(+n==+t0)return;const was=sel==ti,old=sel;t0=n;setup();if(!was)sel=Math.min(old,Math.max(N-1,0));render()}
 function fin(){roll();if(!TM)return;const w={};addT(w,ses());TM=null;svT();loop();document.title=T0;putMany(w)}
 function upd(){newDay();const had=!!TM;roll();if(!TM){if(had)render();return}
 const n=document.getElementById("rt"),e=document.getElementById("dt"),t=iso(new Date()),s=fm(spent(find(TM.key)||{keys:[TM.key]},js("tt:"+t,{}))*1e3+ses());if(n)n.textContent=s;if(e)e.textContent=ft(dtot());if(Date.now()-lsh>=3e5){lsh=Date.now();share()}document.title=s+" · "+T0}
-function go(k){newDay();const same=TM&&TM.key==k;fin();if(!same){TM={date:iso(new Date()),key:k,startedAt:Date.now(),accumulatedMs:0};svT();loop()}lsh=Date.now();share();render();upd()}
+function go(k){newDay();const same=TM&&TM.key==k;fin();if(!same){TM={date:iso(new Date()),key:k,startedAt:Date.now(),accumulatedMs:0,base:lg(iso(new Date()),k)};svT();loop()}lsh=Date.now();share();render();upd()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-run],[data-tab]");if(!b)return;const q=b.dataset;
 if(q.tab){TAB=q.tab;return render()}
 if(q.run){const x=find(q.run),m=js("gid",{});if(x&&!m[x.q])sv("gid",{...m,[x.q]:x.id});return go(q.run)}});
