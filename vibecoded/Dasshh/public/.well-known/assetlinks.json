@@ -1,1 +1,8 @@
-[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"REPLACE_PACKAGE_ID","sha256_cert_fingerprints":["REPLACE_SHA256"]}}]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.dasshh.twa",
+        "sha256_cert_fingerprints": ["CB:1D:CD:B6:EA:7D:57:F9:7F:01:04:F4:5E:B9:65:D1:9B:C0:40:56:1B:F7:53:54:76:14:90:B4:F1:BB:E0:7C"]
+      }
+    }]
