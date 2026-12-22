@@ -14,6 +14,10 @@ if(!app.requestSingleInstanceLock())app.quit();else app.whenReady().then(()=>{
    let c;try{c=require("./oauth.json").installed}catch(x){throw new Error("desktop/oauth.json was missing at build time")}
    const r=await signIn(c,u=>shell.openExternal(u));w.restore();w.focus();return r});
   w.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\/(dasshh\.firebaseapp\.com|accounts\.google\.com)\//.test(url))return{action:"allow"};if(url.startsWith("https:"))shell.openExternal(url);return{action:"deny"}});
+  // Closing the window stops the timer and logs its time.
+  w.once("close",async e=>{e.preventDefault();
+   const stop=w.webContents.executeJavaScript('if(typeof fin=="function"&&TM){fin();try{share()}catch(e){}}').then(()=>new Promise(r=>setTimeout(r,800)));
+   await Promise.race([stop,new Promise(r=>setTimeout(r,3000))]).catch(()=>{});w.destroy()});
   w.loadURL("http://localhost:"+PORT+"/")});
  app.on("second-instance",()=>{const w=BrowserWindow.getAllWindows()[0];if(w){w.restore();w.focus()}})});
 app.on("window-all-closed",()=>app.quit());
