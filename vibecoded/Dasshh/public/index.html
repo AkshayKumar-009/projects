@@ -301,12 +301,13 @@ function unparkGid(uid){const x=js("gid@"+uid,null);if(x&&x.v){localStorage.setI
 let ready=false,F=null,user=null,board=[],unsub=[],status="",remote={};
 function put(k,v){try{localStorage.setItem(k,v);const t=js("ts",{});t[k]=Date.now();localStorage.setItem("ts",JSON.stringify(t));push({[k]:{v,t:t[k]}})}catch(e){}}
 function putMany(o){try{const t=js("ts",{}),kv={},now=Date.now();for(const k in o){localStorage.setItem(k,o[k]);t[k]=now;kv[k]={v:o[k],t:now}}localStorage.setItem("ts",JSON.stringify(t));if(Object.keys(kv).length)push(kv)}catch(e){}}
-const fail=e=>{status="Sync problem: "+(e.code||e.message);paint()};
+const fail=(e,w)=>{status="Sync problem: "+(e.code||e.message)+(w?" ("+w+")":"");paint()};
+const failAt=w=>e=>fail(e,w);
 function push(kv){if(!user)return;const g={};for(const k in kv){const m=/:(\d{4}-\d\d)/.exec(k);(g[m?m[1]:""]=g[m?m[1]:""]||{})[k]=kv[k]}
-for(const m in g)F.setDoc(m?F.doc(F.db,"users",user.uid,"months",m):F.doc(F.db,"users",user.uid),m?{kv:g[m]}:{u:g[m]},{merge:true}).catch(fail);share()}
+for(const m in g)F.setDoc(m?F.doc(F.db,"users",user.uid,"months",m):F.doc(F.db,"users",user.uid),m?{kv:g[m]}:{u:g[m]},{merge:true}).catch(failAt(m?"saving month "+m:"saving profile"));share()}
 function share(){const r=ln("room");if(!user||!r)return;const x=stats(),t=iso(new Date());let all=0,mo=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^tt:\d{4}-\d\d-\d\d$/.test(k))continue;const v=Math.min(86400,Object.values(js(k,{})).reduce((a,v)=>a+(+v||0),0));all+=v;if(k.slice(3,10)==t.slice(0,7))mo+=v}
 if(TM){const run=Math.floor(ses()/1e3);all+=run;if(TM.date.slice(0,7)==t.slice(0,7))mo+=run}
-F.setDoc(F.doc(F.db,"rooms",r,"members",user.uid),{name:String(user.displayName||"Friend").slice(0,40),cur:x.cur,best:x.best,rate:x.rate,d:t,sec:Math.floor(dtot(t)/1e3),wk:Math.min(604800,wkt()),mo:Math.min(2678400,mo),all:Math.min(315360000,all),on:!!(TM&&TM.startedAt&&TM.date==t),u:Date.now()}).catch(fail)}
+F.setDoc(F.doc(F.db,"rooms",r,"members",user.uid),{name:String(user.displayName||"Friend").slice(0,40),cur:x.cur,best:x.best,rate:x.rate,d:t,sec:Math.floor(dtot(t)/1e3),wk:Math.min(604800,wkt()),mo:Math.min(2678400,mo),all:Math.min(315360000,all),on:!!(TM&&TM.startedAt&&TM.date==t),u:Date.now()}).catch(failAt("saving group status"))}
 let BS="sec";
 function paint(){const e=document.getElementById("soc");if(e&&!e.contains(document.activeElement))e.innerHTML=social()}
 function social(){const h='<div class="pt">'+(user?"friends":"account")+'</div>';
@@ -325,9 +326,9 @@ try{const ref=F.doc(F.db,"rooms",v),d=await F.getDoc(ref);
 if(d.exists()&&(d.data().banned||[]).includes(user.uid))return say("You were removed from that group.");
 if(make){if(d.exists())return say("That code is taken. Join it or pick another.");await F.setDoc(ref,{name:nm||v,owner:user.uid,banned:[]})}
 else if(!d.exists()&&(await F.getDocs(F.collection(F.db,"rooms",v,"members"))).empty)return say("No group has that code.");
-localStorage.setItem("room",v);status="";watch();share();paint()}catch(e){fail(e)}}
-function leaveRoom(){const r=ln("room");if(!r||!confirm("Leave this group?"))return;noRoom("");F.deleteDoc(F.doc(F.db,"rooms",r,"members",user.uid)).catch(fail)}
-async function kick(id){const r=ln("room");if(!confirm("Remove this member? They cannot rejoin."))return;try{await F.updateDoc(F.doc(F.db,"rooms",r),{banned:F.arrayUnion(id)});await F.deleteDoc(F.doc(F.db,"rooms",r,"members",id))}catch(e){fail(e)}}
+localStorage.setItem("room",v);status="";watch();share();paint()}catch(e){fail(e,"joining group")}}
+function leaveRoom(){const r=ln("room");if(!r||!confirm("Leave this group?"))return;noRoom("");F.deleteDoc(F.doc(F.db,"rooms",r,"members",user.uid)).catch(failAt("leaving group"))}
+async function kick(id){const r=ln("room");if(!confirm("Remove this member? They cannot rejoin."))return;try{await F.updateDoc(F.doc(F.db,"rooms",r),{banned:F.arrayUnion(id)});await F.deleteDoc(F.doc(F.db,"rooms",r,"members",id))}catch(e){fail(e,"removing member")}}
 /* old users/{uid}.kv is read but never written or deleted; anything missing from the new docs is copied up */
 function merge(A,M){const d=A.data()||{},now={...d.u};M.docs.forEach(x=>Object.assign(now,x.data().kv));
 const t=js("ts",{});let changed=false;
@@ -338,8 +339,8 @@ if(Object.keys(up).length)push(up);else share();
 if(changed){loadT();setup();if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()}paint()}
 function watch(){unsub.forEach(u=>u());unsub=[];board=[];RM=null;if(!user)return;
  let A=null,M=null;const o={includeMetadataChanges:true},sync=()=>{if(A&&M)merge(A,M)};
- unsub.push(F.onSnapshot(F.doc(F.db,"users",user.uid),o,s=>{A=s;sync()},fail),F.onSnapshot(F.collection(F.db,"users",user.uid,"months"),o,q=>{M=q;sync()},fail));
-const r=ln("room");if(r)unsub.push(F.onSnapshot(F.doc(F.db,"rooms",r),d=>{RM=d.data()||null;if(RM&&(RM.banned||[]).includes(user.uid))return noRoom("You were removed from that group.");paint()},fail),F.onSnapshot(F.collection(F.db,"rooms",r,"members"),q=>{board=q.docs.map(d=>({...d.data(),id:d.id}));paint()},fail))}
+ unsub.push(F.onSnapshot(F.doc(F.db,"users",user.uid),o,s=>{A=s;sync()},failAt("reading profile")),F.onSnapshot(F.collection(F.db,"users",user.uid,"months"),o,q=>{M=q;sync()},failAt("reading months")));
+const r=ln("room");if(r)unsub.push(F.onSnapshot(F.doc(F.db,"rooms",r),d=>{RM=d.data()||null;if(RM&&(RM.banned||[]).includes(user.uid))return noRoom("You were removed from that group.");paint()},failAt("reading group")),F.onSnapshot(F.collection(F.db,"rooms",r,"members"),q=>{board=q.docs.map(d=>({...d.data(),id:d.id}));paint()},failAt("reading members")))}
 async function start(){if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 if(!FB)return;try{const u="https://www.gstatic.com/firebasejs/13.5.1/firebase-";
 const[A,U,S]=await Promise.all(["app","auth","firestore"].map(n=>import(u+n+".js")));
@@ -354,7 +355,7 @@ if(a=='start'){const v=document.getElementById('sd').value;if(/^\d{4}-\d\d-\d\d$
 
  else if(a=="add"){const v=document.getElementById("nt").value.trim();if(v){sv("c",js("c",[]).concat({id:Date.now(),t:v,from:today}));render()}}
 else if(a=="leave"){put("l:"+iso(d),lv(d)?"":"1");render()}
-else if(a=="in")F.signInWithPopup(F.auth,new F.GoogleAuthProvider()).catch(fail);
+else if(a=="in")F.signInWithPopup(F.auth,new F.GoogleAuthProvider()).catch(failAt("sign-in"));
 else if(a=="out"){try{localStorage.removeItem("authed")}catch(er){}F.signOut(F.auth)}
 else if(a=="srt"){BS=b.dataset.s;b.blur();paint()}
 else if(a=="join")enter(false);
