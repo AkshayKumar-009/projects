@@ -362,7 +362,7 @@ if(a=='start'){const v=document.getElementById('sd').value;if(/^\d{4}-\d\d-\d\d$
 
  else if(a=="add"){const v=document.getElementById("nt").value.trim();if(v){sv("c",js("c",[]).concat({id:Date.now(),t:v,from:today}));render()}}
 else if(a=="leave"){put("l:"+iso(d),lv(d)?"":"1");render()}
-else if(a=="in")F.signInWithPopup(F.auth,new F.GoogleAuthProvider()).catch(failAt("sign-in"));
+else if(a=="in")(window.desktopAuth?window.desktopAuth.signIn().then(t=>F.signInWithCredential(F.auth,F.GoogleAuthProvider.credential(t.idToken,t.accessToken))):F.signInWithPopup(F.auth,new F.GoogleAuthProvider())).catch(failAt("sign-in"));
 else if(a=="out"){try{localStorage.removeItem("authed")}catch(er){}F.signOut(F.auth)}
 else if(a=="srt"){BS=b.dataset.s;b.blur();paint()}
 else if(a=="join")enter(false);
