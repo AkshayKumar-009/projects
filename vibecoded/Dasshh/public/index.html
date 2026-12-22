@@ -298,7 +298,7 @@ const FB={apiKey:"AIzaSyDvdOAj5SSfJOKCpdSPIodwLZLsPZ_yJ8Y",authDomain:"dasshh.fi
 /* The goal ID map belongs to one account. On a switch it is parked in "gid@<uid>", which is never synced or backed up, and comes back with its sync time. */
 function parkGid(uid){const v=ln("gid");if(v)localStorage.setItem("gid@"+uid,JSON.stringify({v,t:js("ts",{}).gid||0}));localStorage.removeItem("gid")}
 function unparkGid(uid){const x=js("gid@"+uid,null);if(x&&x.v){localStorage.setItem("gid",x.v);localStorage.setItem("ts",JSON.stringify(x.t?{gid:x.t}:{}))}}
-let ready=false,F=null,user=null,board=[],unsub=[],status="",remote={};
+let ready=false,F=null,user=null,board=[],unsub=[],status="",remote={},net={};
 function put(k,v){try{localStorage.setItem(k,v);const t=js("ts",{});t[k]=Date.now();localStorage.setItem("ts",JSON.stringify(t));push({[k]:{v,t:t[k]}})}catch(e){}}
 function putMany(o){try{const t=js("ts",{}),kv={},now=Date.now();for(const k in o){localStorage.setItem(k,o[k]);t[k]=now;kv[k]={v:o[k],t:now}}localStorage.setItem("ts",JSON.stringify(t));if(Object.keys(kv).length)push(kv)}catch(e){}}
 const fail=(e,w)=>{status="Sync problem: "+(e.code||e.message)+(w?" ("+w+")":"");paint()};
@@ -313,7 +313,7 @@ function paint(){const e=document.getElementById("soc");if(e&&!e.contains(docume
 function social(){const h='<div class="pt">'+(user?"friends":"account")+'</div>';
 if(!FB)return h+'<div class="mut sm">Local mode. Add your Firebase config to turn on sign-in and the leaderboard.</div>';
 if(!user)return h+'<div class="bk"><button data-a="in">Sign in with Google</button></div><div class="mut sm">'+esc(status)+'</div>';
-const r=ln("room"),own=RM&&RM.owner==user.uid,out='<button data-a="out">Sign out</button>',foot='<div class="mut sm">'+esc(status||(navigator.onLine?"Online":"Offline. Changes upload when you reconnect."))+'</div>';
+const r=ln("room"),own=RM&&RM.owner==user.uid,out='<button data-a="out">Sign out</button>',foot='<div class="mut sm">'+esc(link())+(status?"<br>"+esc(status):"")+'</div>';
 if(!r)return h+'<div class="bk"><input id="room" maxlength="40" placeholder="Group code (6+ characters)" aria-label="Group code"><input id="gname" maxlength="30" placeholder="Group name (to create)" aria-label="Group name"></div><div class="bk"><button data-a="join">Join</button><button data-a="create">Create</button>'+out+'</div>'+foot;
 const td=iso(new Date()),w0=iso(new Date(Date.now()-6*864e5)),L=board.map(m=>({id:m.id,n:esc(String(m.name).slice(0,40)),sec:m.d==td?+m.sec||0:0,wk:m.d>=w0?+m.wk||0:0,mo:String(m.d).slice(0,7)==td.slice(0,7)?+m.mo||0:0,all:+m.all||0,live:m.on&&m.d==td&&Date.now()-(+m.u||0)<66e4,cur:+m.cur||0})).sort((a,b)=>b[BS]-a[BS]),
 i=L.findIndex(m=>m.id==user.uid),mins=v=>{const n=Math.ceil(v/60);return n<60?n+" min":hm(n*60)},gap=i<0||L.length<2?"":i?mins(L[i-1][BS]-L[i][BS])+" behind "+L[i-1].n:L[0][BS]>L[1][BS]?"You lead by "+mins(L[0][BS]-L[1][BS]):"Tied for first",live=L.filter(m=>m.live).map(m=>m.n).join(", ");
@@ -337,9 +337,11 @@ const up={};if(!A.metadata.fromCache&&!M.metadata.fromCache){Object.keys(localSt
 try{localStorage.setItem("ts",JSON.stringify(t))}catch(x){}
 if(Object.keys(up).length)push(up);else share();
 if(changed){loadT();setup();if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()}paint()}
-function watch(){unsub.forEach(u=>u());unsub=[];board=[];RM=null;if(!user)return;
+/* Online means Firestore is confirming with the server, not just that the device has a network. */
+function link(){const v=Object.values(net);return !navigator.onLine?"Offline. Changes upload when you reconnect.":v.length<2?"Connecting…":v.some(m=>m.fromCache)?"Not connected to the cloud. Changes upload when you reconnect.":v.some(m=>m.hasPendingWrites)?"Syncing…":"Online"}
+function watch(){unsub.forEach(u=>u());unsub=[];net={};board=[];RM=null;if(!user)return;
  let A=null,M=null;const o={includeMetadataChanges:true},sync=()=>{if(A&&M)merge(A,M)};
- unsub.push(F.onSnapshot(F.doc(F.db,"users",user.uid),o,s=>{A=s;sync()},failAt("reading profile")),F.onSnapshot(F.collection(F.db,"users",user.uid,"months"),o,q=>{M=q;sync()},failAt("reading months")));
+ unsub.push(F.onSnapshot(F.doc(F.db,"users",user.uid),o,s=>{A=s;net.a=s.metadata;sync();paint()},failAt("reading profile")),F.onSnapshot(F.collection(F.db,"users",user.uid,"months"),o,q=>{M=q;net.m=q.metadata;sync();paint()},failAt("reading months")));
 const r=ln("room");if(r)unsub.push(F.onSnapshot(F.doc(F.db,"rooms",r),d=>{RM=d.data()||null;if(RM&&(RM.banned||[]).includes(user.uid))return noRoom("You were removed from that group.");paint()},failAt("reading group")),F.onSnapshot(F.collection(F.db,"rooms",r,"members"),q=>{board=q.docs.map(d=>({...d.data(),id:d.id}));paint()},failAt("reading members")))}
 async function start(){if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 if(!FB)return;try{const u="https://www.gstatic.com/firebasejs/13.5.1/firebase-";
