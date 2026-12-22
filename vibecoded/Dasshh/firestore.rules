@@ -18,14 +18,18 @@ service cloud.firestore {
         && request.resource.data.banned is list && request.resource.data.banned.size() <= 200;
       match /members/{uid} {
         function room() { return /databases/$(database)/documents/rooms/$(r); }
+        function joined(id) {
+          let u = get(/databases/$(database)/documents/users/$(id)).data.u;
+          return u.room.v == r || ('rooms' in u && r in u.rooms.v.split(','));
+        }
         allow read: if request.auth != null && (!exists(room())
           || (!(request.auth.uid in get(room()).data.banned)
-            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.u.room.v == r));
+            && joined(request.auth.uid)));
         allow delete: if request.auth != null && (request.auth.uid == uid
           || (exists(room()) && get(room()).data.owner == request.auth.uid));
         allow create, update: if request.auth != null && request.auth.uid == uid
           && (!exists(room()) || !(request.auth.uid in get(room()).data.banned))
-          && get(/databases/$(database)/documents/users/$(uid)).data.u.room.v == r
+          && joined(uid)
           && request.resource.data.keys().hasOnly(['name','cur','best','rate','d','sec','wk','mo','all','on','u'])
           && request.resource.data.name is string && request.resource.data.name.size() <= 40
           && request.resource.data.sec is int && request.resource.data.sec <= 86400
