@@ -319,24 +319,24 @@ const td=iso(new Date()),w0=iso(new Date(Date.now()-6*864e5)),L=board.map(m=>({i
 i=L.findIndex(m=>m.id==user.uid),mins=v=>{const n=Math.ceil(v/60);return n<60?n+" min":hm(n*60)},gap=i<0||L.length<2?"":i?mins(L[i-1][BS]-L[i][BS])+" behind "+L[i-1].n:L[0][BS]>L[1][BS]?"You lead by "+mins(L[0][BS]-L[1][BS]):"Tied for first",live=L.filter(m=>m.live).map(m=>m.n).join(", ");
 return h+'<div><b>'+esc(RM&&RM.name||r)+'</b> <span class="mut sm">code: '+esc(r)+' · '+L.length+' member'+(L.length==1?"":"s")+'</span></div><div class="bk">'+Object.entries(BN).map(([k,v])=>'<button data-a="srt" data-s="'+k+'" aria-pressed="'+(BS==k)+'"'+(BS==k?' style="border-color:var(--acc)"':"")+'>'+v+'</button>').join("")+'</div>'+(gap?'<div class="msg">'+gap+'</div>':"")+'<div class="mut sm">'+(live?"Studying now: "+live:"Nobody is studying right now.")+'</div>'+L.map((m,j)=>'<div class="g'+(m.id==user.uid?" me":"")+'"><span class="rk">'+(j+1)+'</span><span class="t">'+m.n+(m.live?' <span class="dot" aria-label="studying now">●</span>':"")+'</span><span class="sm">'+hm(m[BS])+" · "+m.cur+'d streak</span>'+(own&&m.id!=user.uid?'<button data-kick="'+esc(m.id)+'" aria-label="Remove '+m.n+'">✕</button>':"")+'</div>').join("")+'<div class="bk"><button data-a="leaveg">Leave group</button>'+out+'</div><div class="mut sm">Times are self-reported.</div>'+foot}
 let RM=null;const BN={sec:"today",wk:"week",mo:"month",all:"all time"};
-const noRoom=msg=>{try{localStorage.removeItem("room")}catch(e){}status=msg;watch();paint()};
+const noRoom=msg=>{put("room","");status=msg;watch();paint()};
 async function enter(make){const v=document.getElementById("room").value.trim().toLowerCase(),nm=document.getElementById("gname").value.trim().slice(0,30);document.activeElement.blur();
 const say=t=>{status=t;paint()};if(!/^[a-z0-9-]{6,40}$/.test(v))return say("Use 6 to 40 letters, numbers or dashes.");if(!navigator.onLine)return say("Connect to the internet first.");
 try{const ref=F.doc(F.db,"rooms",v),d=await F.getDoc(ref);
 if(d.exists()&&(d.data().banned||[]).includes(user.uid))return say("You were removed from that group.");
 if(make){if(d.exists())return say("That code is taken. Join it or pick another.");await F.setDoc(ref,{name:nm||v,owner:user.uid,banned:[]})}
 else if(!d.exists()&&(await F.getDocs(F.collection(F.db,"rooms",v,"members"))).empty)return say("No group has that code.");
-localStorage.setItem("room",v);status="";watch();share();paint()}catch(e){fail(e,"joining group")}}
+put("room",v);status="";watch();share();paint()}catch(e){fail(e,"joining group")}}
 function leaveRoom(){const r=ln("room");if(!r||!confirm("Leave this group?"))return;noRoom("");F.deleteDoc(F.doc(F.db,"rooms",r,"members",user.uid)).catch(failAt("leaving group"))}
 async function kick(id){const r=ln("room");if(!confirm("Remove this member? They cannot rejoin."))return;try{await F.updateDoc(F.doc(F.db,"rooms",r),{banned:F.arrayUnion(id)});await F.deleteDoc(F.doc(F.db,"rooms",r,"members",id))}catch(e){fail(e,"removing member")}}
 /* old users/{uid}.kv is read but never written or deleted; anything missing from the new docs is copied up */
 function merge(A,M){const d=A.data()||{},now={...d.u};M.docs.forEach(x=>Object.assign(now,x.data().kv));
-const t=js("ts",{});let changed=false;
+const t=js("ts",{}),room=ln("room")||"";let changed=false;
 for(const src of[d.kv||{},now])for(const k in src){const e=src[k];if(SK(k)&&e&&typeof e.v=="string"&&e.v.length<2e5&&e.t>(t[k]||0)){try{localStorage.setItem(k,e.v)}catch(x){}t[k]=e.t;changed=true}}
 const up={};if(!A.metadata.fromCache&&!M.metadata.fromCache){Object.keys(localStorage).filter(SK).forEach(k=>{if(!t[k])t[k]=Date.now();if(!now[k]||t[k]>now[k].t)up[k]={v:ln(k),t:t[k]}});status="Synced "+new Date().toLocaleTimeString()}
 try{localStorage.setItem("ts",JSON.stringify(t))}catch(x){}
 if(Object.keys(up).length)push(up);else share();
-if(changed){loadT();setup();if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()}paint()}
+if(changed){loadT();setup();if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()}if((ln("room")||"")!=room)setTimeout(watch);paint()}
 /* Online means Firestore is confirming with the server, not just that the device has a network. */
 function link(){const v=Object.values(net);return !navigator.onLine?"Offline. Changes upload when you reconnect.":v.length<2?"Connecting…":v.some(m=>m.fromCache)?"Not connected to the cloud. Changes upload when you reconnect.":v.some(m=>m.hasPendingWrites)?"Syncing…":"Online"}
 function watch(){unsub.forEach(u=>u());unsub=[];net={};board=[];RM=null;if(!user)return;
@@ -445,7 +445,7 @@ const ses=()=>TM.accumulatedMs+(TM.startedAt?Date.now()-TM.startedAt:0);
 const lg=(dt,k)=>js("tt:"+dt,{})[k]||0;
 /* The running timer syncs too; "null" means stopped, so a stop reaches other devices. */
 const svT=()=>{const v=JSON.stringify(TM);if((localStorage.getItem("tm")||"null")!=v)put("tm",v)};
-const SK=k=>k=="tm"||KR.test(k);
+const SK=k=>k=="tm"||k=="room"||KR.test(k);
 function loadT(){const v=js("tm",null);TM=v&&/^\d{4}-\d\d-\d\d$/.test(v.date)&&/^([uic]\d+|s)$/.test(v.key)?v:null;if(!TM)document.title=T0;loop()}
 const loop=()=>{clearInterval(iv);iv=TM&&TM.startedAt?setInterval(upd,500):0};
 /* Splits at local midnight; one stretch is capped at 12 h. */
