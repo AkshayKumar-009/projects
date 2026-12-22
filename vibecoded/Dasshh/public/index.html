@@ -295,6 +295,9 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(/TEXTAREA|INPUT/.test(e.target.tagName))return;const k=e.key=="ArrowLeft"?-1:e.key=="ArrowRight"?1:0;if(k){sel=Math.min(Math.max(sel+k,0),N-1);render()}});
 /* Paste your Firebase web config here to turn on Google sign-in */
 const FB={apiKey:"AIzaSyDvdOAj5SSfJOKCpdSPIodwLZLsPZ_yJ8Y",authDomain:"dasshh.firebaseapp.com",projectId:"dasshh",storageBucket:"dasshh.firebasestorage.app",messagingSenderId:"199702407570",appId:"1:199702407570:web:63bd44b5e8cb654ca2394b"};
+/* The goal ID map belongs to one account. On a switch it is parked in "gid@<uid>", which is never synced or backed up, and comes back with its sync time. */
+function parkGid(uid){const v=ln("gid");if(v)localStorage.setItem("gid@"+uid,JSON.stringify({v,t:js("ts",{}).gid||0}));localStorage.removeItem("gid")}
+function unparkGid(uid){const x=js("gid@"+uid,null);if(x&&x.v){localStorage.setItem("gid",x.v);localStorage.setItem("ts",JSON.stringify(x.t?{gid:x.t}:{}))}}
 let ready=false,F=null,user=null,board=[],unsub=[],status="",remote={};
 function put(k,v){try{localStorage.setItem(k,v);const t=js("ts",{});t[k]=Date.now();localStorage.setItem("ts",JSON.stringify(t));push({[k]:{v,t:t[k]}})}catch(e){}}
 function putMany(o){try{const t=js("ts",{}),kv={},now=Date.now();for(const k in o){localStorage.setItem(k,o[k]);t[k]=now;kv[k]={v:o[k],t:now}}localStorage.setItem("ts",JSON.stringify(t));if(Object.keys(kv).length)push(kv)}catch(e){}}
@@ -342,7 +345,7 @@ if(!FB)return;try{const u="https://www.gstatic.com/firebasejs/13.5.1/firebase-";
 const[A,U,S]=await Promise.all(["app","auth","firestore"].map(n=>import(u+n+".js")));
 const app=A.initializeApp(FB);F={app,...U,...S,auth:U.getAuth(app),db:S.initializeFirestore(app,{localCache:S.persistentLocalCache()})};
 U.onAuthStateChanged(F.auth,x=>{
- if(x){const o=ln("owner");if(o&&o!=x.uid){Object.keys(localStorage).filter(k=>/^((?:[dgnlk]|tt):|c$|p$|cfg$|subj$|ts$|room$|tm$|authed$)/.test(k)||k.startsWith("snap:")).forEach(k=>localStorage.removeItem(k));TM=null;loop()}localStorage.setItem("owner",x.uid);localStorage.setItem("authed",x.uid)}
+ if(x){const o=ln("owner");if(o&&o!=x.uid){parkGid(o);Object.keys(localStorage).filter(k=>/^((?:[dgnlk]|tt):|c$|p$|cfg$|subj$|ts$|room$|tm$|authed$)/.test(k)||k.startsWith("snap:")).forEach(k=>localStorage.removeItem(k));unparkGid(x.uid);TM=null;loop()}localStorage.setItem("owner",x.uid);localStorage.setItem("authed",x.uid)}
  user=x;ready=true;watch();render()})}catch(e){ready=true;status="Could not load sign-in. Check your connection and reload.";render()}}
 addEventListener("online",()=>{if(FB&&!F){status="";start()}else if(!user)render();else{share();paint()}});addEventListener("offline",()=>{if(!user)render()});addEventListener("online",paint);addEventListener("offline",paint);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a],[data-rm],[data-kick]");if(!b||b.disabled)return;if(b.dataset.kick)return kick(b.dataset.kick);const a=b.dataset.a,d=at(sel),today=iso(at(Math.max(ti,0)));
