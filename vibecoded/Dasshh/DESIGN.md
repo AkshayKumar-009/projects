@@ -20,7 +20,8 @@ Tokens live at the top of the `<style>` block in `public/index.html`. Vanilla CS
 `--l0`..`--l4` and `--miss` colour the Plan screen's heatmap.
 
 - `--acc` is `--fg` when idle. While a subject runs, `html[data-subj="0..5"]` sets it to that subject's colour, with a 0.35s cross-fade.
-- A subject is a goal of the current month; its colour is its position in that list, modulo 6. Nothing is saved, so data formats are unchanged.
+- A subject is a goal of the current month; its colour is its position in that list, modulo 6. The colour is not saved.
+- Goals are edited on the Plan tab (current and later months). Rename keeps the goal ID and its time; delete keeps logged time.
 - Text on a filled subject colour uses `--bg`.
 - Theme: `auto` follows the system; `data-theme` forces light or dark.
 

@@ -56,6 +56,8 @@ input:checked~.t{text-decoration:line-through;opacity:.5}
 .b.k i{background:var(--l4)}
 .g{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
 .g .t{flex:1}
+.ge{gap:6px}.ge input{flex:1;min-width:0;color:var(--fg);border:1px solid var(--line);font:inherit}
+.ge button{flex:none;padding:0;background:none;border:1px solid var(--line);border-radius:6px;color:var(--fg);font:inherit}.ge button:disabled{opacity:.3}
 .mp{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:8px}
 .mp span:first-child{width:28px;color:var(--mut)}
 .bar{flex:1;height:8px;background:var(--l0)}
@@ -248,7 +250,9 @@ function render(){
     wb+='<div><div class="b'+(lv(dd)?" lv":ok(dd)?" k":"")+'"><i style="height:'+Math.round(ratio(dd)*100)+'%"></i></div>'+dd.toLocaleDateString("en-IN",{weekday:"narrow"})+"</div>";
   }
   const rows=x.b.map((r,i)=>'<label class="r'+(i<x.core?" core":"")+'"><input type="checkbox" data-i="'+i+'"'+(m[i]?" checked":"")+'><span class="t">'+r[0]+'</span><span class="h">'+(/^[\d.\s–-]+(h|hr|hrs|m|min)$/i.test(r[1])?"":r[1])+"</span></label>").join("");
-  const goals=x.p.goals.map((t,i)=>'<label class="g"><input type="checkbox" data-g="'+i+'"'+(g.includes(i)?" checked":"")+'><span class="t">'+t+"</span></label>").join("");
+  const canEd=mk(d)>=mk(new Date()),ed=GE&&canEd;
+  const goals=(ed?x.p.goals.map((t,i)=>'<div class="g ge"><input data-gn="1" data-was="'+t+'" value="'+t+'" maxlength="60" aria-label="Goal name"><button data-gm="-1" aria-label="Move '+t+' up"'+(i?"":" disabled")+'>↑</button><button data-gm="1" aria-label="Move '+t+' down"'+(i<x.p.goals.length-1?"":" disabled")+'>↓</button><button data-gx="1" aria-label="Delete '+t+'">✕</button></div>').join("")+'<div class="bk"><input id="gnew" maxlength="60" placeholder="New goal" aria-label="New goal"><button data-ga="1">Add goal</button></div>':x.p.goals.map((t,i)=>'<label class="g"><input type="checkbox" data-g="'+i+'"'+(g.includes(i)?" checked":"")+'><span class="t">'+t+"</span></label>").join(""))+(canEd?'<div class="bk"><button data-ge="1">'+(ed?"Done":"Edit goals")+'</button></div><div class="ft" id="gmsg" role="status">'+esc(gmsg)+'</div>':"");
+  gmsg="";
   const mp=Object.keys(P).map(k=>{const t=P[k].goals.length,m=ld("g:"+k).filter(v=>v<t).length;return '<div class="mp"><span>'+P[k].n.slice(0,3)+'</span><div class="bar"><i style="width:'+Math.round(100*m/(t||1))+'%"></i></div><span>'+m+"/"+t+"</span></div>"}).join("");
   document.getElementById("app").innerHTML=
   hdr()+
@@ -354,10 +358,20 @@ else if(a=="join")enter(false);
 else if(a=="create")enter(true);
 else if(a=="leaveg")leaveRoom()});
 
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.gn===undefined)return;
+  const msg=editGoals("rename",t.dataset.was,t.value);if(msg)t.value=t.dataset.was;else t.dataset.was=t.value=tidy(t.value);
+  document.getElementById("gmsg").textContent=msg}); /* no re-render, so the tap that ended the edit still lands */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ge],[data-ga],[data-gm],[data-gx]");if(!b||b.disabled)return;const q=b.dataset;
+  if(q.ge){GE=!GE;return render()}
+  if(q.ga){const v=document.getElementById("gnew").value;gmsg=editGoals("add","",v);const bad=gmsg;render();const n=document.getElementById("gnew");if(bad)n.value=v;n.focus();return}
+  const was=b.parentNode.querySelector("input").dataset.was;gmsg=q.gm?editGoals("move",was,+q.gm):editGoals("delete",was);render()});
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="gnew")document.querySelector("[data-ga]").click()});
+
 /* plan import/export */
 let draft="",pmsg="";
 function clean(o){const t=v=>String(v).replace(/[<>]/g,"").slice(0,120),rows=a=>(Array.isArray(a)?a:[]).slice(0,15).map(r=>[t(r[0]),t(r[1]||"")]),out={};
-for(const k in o){if(!/^\d{4}-\d\d$/.test(k))continue;const m=o[k],x={n:t(m.n||k),goals:(m.goals||[]).slice(0,20).map(t)};for(const f of["all","wk","sa","su"])if(m[f])x[f]=rows(m[f]);for(const f of["nd","raw"])if(m[f])x[f]=1;out[k]=x}
+for(const k in o){if(!/^\d{4}-\d\d$/.test(k))continue;const m=o[k],x={n:t(m.n||k),goals:(m.goals||[]).slice(0,20).map(t)};for(const f of["all","wk","sa","su"])if(m[f])x[f]=rows(m[f]);for(const f of["nd","raw"])if(m[f])x[f]=1;
+if(m.ed){const l=a=>(Array.isArray(a)?a:[]).slice(0,60).map(t);x.ed={r:Object.fromEntries(Object.entries(m.ed.r||{}).slice(0,60).map(([a,b])=>[t(a),t(b)])),a:l(m.ed.a),d:l(m.ed.d)};if(m.ed.o)x.ed.o=l(m.ed.o)}out[k]=x}
 if(!Object.keys(out).length)throw Error("No months found");return out}
 const parse=s=>JSON.parse(s.slice(s.indexOf("{"),s.lastIndexOf("}")+1));
 const planner=()=>'<div class="pt">plan import / export</div><textarea id="draft" placeholder="paste plan JSON" aria-label="Plan JSON">'+esc(draft)+'</textarea><div class="bk"><input id="file" type="file" accept=".json,application/json" aria-label="Plan file"><button data-p="apply">Apply plan</button><button data-p="export">export</button></div><div class="ft">'+esc(pmsg)+'</div>';
@@ -365,18 +379,52 @@ document.addEventListener("input",e=>{if(e.target.id=="draft")draft=e.target.val
 document.addEventListener("change",async e=>{if(e.target.id=="file"&&e.target.files[0]){let s=await e.target.files[0].text();try{const o=parse(s);if(typeof o.p=="string")s=o.p}catch(er){}draft=s;pmsg="Loaded. Press Apply plan.";render()}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const a=b.dataset.p;
 if(a=="export"){const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([JSON.stringify(js("p",{}),null,1)],{type:"application/json"}));l.download="plan.json";l.click();return}
-try{let o=parse(draft);if(typeof o.p=="string")o=JSON.parse(o.p);const p=clean(o);if(!/"(nd|raw)"/.test(draft)&&!confirm("Replace these months in your plan?"))return;if(!/"nd"/.test(draft))for(const k in p)p[k].raw=1;snapNow("plan apply");put("p",JSON.stringify({...js("p",{}),...p}));setup();pmsg=S?"Plan applied.":"Plan saved. Now set a start date above and press Start."}catch(er){pmsg="That is not a valid plan: "+er.message}render()});
+try{let o=parse(draft);if(typeof o.p=="string")o=JSON.parse(o.p);const p=clean(o);if(!/"(nd|raw)"/.test(draft)&&!confirm("Replace these months in your plan?"))return;if(!/"nd"/.test(draft))for(const k in p)p[k].raw=1;snapNow("plan apply");putMany({...keepEdits(p),p:JSON.stringify({...js("p",{}),...p})});setup();pmsg=S?"Plan applied.":"Plan saved. Now set a start date above and press Start."}catch(er){pmsg="That is not a valid plan: "+er.message}render()});
 
 /* daily study stopwatch: total = sum of tt:<date> + running session */
 let lsh=0;const ft=ms=>{const s=Math.floor(ms/1e3);return pad(Math.floor(s/3600))+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60)};
 const dtot=(dt=iso(new Date()))=>Math.min(864e5,Object.values(js("tt:"+dt,{})).reduce((a,v)=>a+(+v||0),0)*1e3+(TM&&TM.date==dt?ses():0));
 const wkt=()=>{let a=0;for(let i=0;i<7;i++)a+=Math.floor(dtot(iso(new Date(Date.now()-i*864e5)))/1e3);return a};
 const hm=s=>Math.floor(s/3600)+"h"+pad(Math.floor(s/60)%60);
+/* Goal editing (Plan tab). Past months are never changed. gid[" <id>"] keeps a renamed goal's time keys; p[month].ed replays edits over a plan import. */
+let GE=false,gmsg="";
+const uniq=a=>[...new Set(a)];
+const tidy=v=>String(v).replace(/[<>"&]/g,"").replace(/\s+/g," ").trim().slice(0,60);
+function applyEd(list,e){const r=e.r||{},d=e.d||[],o=e.o||[],seen=new Set(),pos=n=>{const i=o.indexOf(norm(n));return i<0?o.length:i};
+return list.map(n=>Object.hasOwn(r,norm(n))?r[norm(n)]:n).concat(e.a||[]).filter(n=>{const q=norm(n);return q&&!d.includes(q)&&!seen.has(q)&&seen.add(q)}).sort((a,b)=>pos(a)-pos(b))}
+function tickMap(w,k,f){const a=ld("g:"+k),b=a.map(f).filter(v=>v>=0);if(String(a)!=String(b))w["g:"+k]=JSON.stringify(b)}
+function keepEdits(p){const cur=js("p",{}),w={};for(const k in p){const was=cur[k],e=was&&was.ed||p[k].ed;if(!e)continue;const a=was&&was.goals||[],same=was&&String(p[k].goals.map(norm))==String(a.map(norm));p[k].ed=e;p[k].goals=same?a.slice():applyEd(p[k].goals,e);
+if(was)tickMap(w,k,v=>a[v]===undefined?-1:p[k].goals.findIndex(n=>norm(n)==norm(a[v])))}return w}
+const hasTime=keys=>Object.keys(localStorage).some(k=>k.startsWith("tt:")&&keys.some(x=>+js(k,{})[x]));
+/* op: add | rename | move | delete. Returns a message when nothing was changed. */
+function editGoals(op,was,val){const d=at(sel),from=mk(d);if(from<mk(new Date()))return"Past months cannot be changed.";
+const all=js("p",{}),m=js("gid",{}),w={};if(!all[from])all[from]={n:day(d).p.n,goals:[],all:[]};
+const list=all[from].goals||(all[from].goals=[]),every=()=>Object.values(all).flatMap(x=>x&&x.goals||[]),later=Object.keys(all).filter(k=>/^\d{4}-\d\d$/.test(k)&&k>=from&&all[k]).sort();
+const edit=k=>{const e=all[k].ed||{};return all[k].ed={...e,r:{...e.r},a:[...e.a||[]],d:[...e.d||[]]}};
+const name=tidy(val||""),q=norm(name),i=list.findIndex(n=>norm(n)==norm(was||""));
+if((op=="add"||op=="rename")&&!q)return"Enter a name.";
+if(op!="add"&&i<0)return"That goal has changed. Reopen the Plan tab.";
+if(op=="add"){if(list.some(n=>norm(n)==q))return"That goal is already in the list.";if(list.length>=20)return"A month can hold 20 goals.";
+const id=goal(name).id;if(every().some(n=>norm(n)!=q&&goal(n).id==id)){m[q]=hid(q+" "+Date.now());w.gid=JSON.stringify(m)}
+list.push(name);const e=edit(from);e.a.push(name);e.d=e.d.filter(x=>x!=q);if(e.o)e.o=e.o.filter(x=>x!=q)}
+else if(op=="move"){const j=i+val;if(j<0||j>=list.length)return"";[list[i],list[j]]=[list[j],list[i]];edit(from).o=list.map(norm);tickMap(w,from,v=>v==i?j:v==j?i:v)}
+else if(op=="rename"){const g=goal(list[i]),o=g.q;
+if(q!=o){if(later.some(k=>(all[k].goals||[]).some(n=>norm(n)==q)))return"That goal is already in the list.";
+const t=goal(name);if(t.id!=g.id&&(m[q]||every().some(n=>norm(n)==q)||hasTime(t.keys)))return"Another goal has used that name. Pick a different one."}
+m[o]=m[q]=g.id;m[" "+g.id]=uniq([...m[" "+g.id]||[],...g.keys]);w.gid=JSON.stringify(m);
+for(const k of later){const e=edit(k);all[k].goals=(all[k].goals||[]).map(n=>norm(n)==o?name:n);
+if(e.a.some(n=>norm(n)==o))e.a=e.a.map(n=>norm(n)==o?name:n);else{for(const x in e.r)if(norm(e.r[x])==o)e.r[x]=name;e.r[o]=name}
+e.d=e.d.filter(x=>x!=q);if(e.o)e.o=e.o.map(x=>x==o?q:x)}}
+else{const g=goal(list[i]),o=g.q;if(!confirm("Delete “"+list[i]+"” from "+all[from].n+(later.length>1?" and later months":"")+"? Logged time is kept."))return"";
+if(TM&&g.keys.includes(TM.key)&&from==mk(new Date()))fin();
+for(const k of later){const l=all[k].goals||[],x=k==from?i:l.findIndex(n=>norm(n)==o);if(x>=0){l.splice(x,1);tickMap(w,k,v=>v==x?-1:v>x?v-1:v)}
+const e=edit(k);e.a=e.a.filter(n=>norm(n)!=o);if(!l.some(n=>norm(n)==o))e.d=uniq([...e.d,o])}}
+w.p=JSON.stringify(all);putMany(w);return""}
 /* Subjects are this month's Plan goals. "gid" maps a normalised name to its ID. Old "subj" entries are only read. */
 const norm=n=>String(n).replace(/[<>"&\s]/g,"").toLowerCase();
 const hid=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);return(h>>>0)+1};
 const olds=()=>ld("subj").filter(x=>x&&+x.id);
-function goal(n){const q=norm(n),o=olds().filter(x=>norm(x.n)==q),id=+js("gid",{})[q]||(o[0]?+o[0].id:hid(q));return{q,n,id,k:"u"+id,keys:[...new Set(["u"+id,"u"+hid(q),...o.map(x=>"u"+x.id)])]}}
+function goal(n){const q=norm(n),o=olds().filter(x=>norm(x.n)==q),m=js("gid",{}),id=+m[q]||(o[0]?+o[0].id:hid(q)),taken=new Set(Object.keys(m).filter(k=>k[0]==" "&&k!=" "+id).flatMap(k=>m[k]));return{q,n,id,k:"u"+id,keys:uniq(["u"+id,...m[" "+id]||[],...["u"+hid(q),...o.map(x=>"u"+x.id)].filter(k=>!taken.has(k))])}}
 const subs=()=>{const seen=new Set();return day(new Date()).p.goals.filter(n=>{const q=norm(n);return q&&!seen.has(q)&&seen.add(q)}).map(goal)};
 const find=k=>subs().find(x=>x.keys.includes(k));
 const named=k=>find(k)||Object.values(js("p",{})).flatMap(m=>m.goals||[]).map(goal).find(x=>x.keys.includes(k))||olds().filter(x=>"u"+x.id==k).map(x=>({n:x.n,k,keys:[k]}))[0];
@@ -386,7 +434,7 @@ const si=k=>Math.max(0,subs().findIndex(x=>x.keys.includes(k)))%6;
 const sc=()=>{const lt=js("tt:"+iso(new Date()),{}),all=subs();if(TM&&!find(TM.key)){const x=named(TM.key);all.push(x||{n:"Running timer",k:TM.key,keys:[TM.key]})}
 const row=(x,i)=>{const on=TM&&x.keys.includes(TM.key);return '<li class="'+(on?"run":"")+'" style="--c:var(--s'+(i%6+1)+')"><button class="play" data-run="'+(on?TM.key:x.k)+'" aria-label="'+(on?"Stop ":"Start ")+esc(x.n)+'">'+ic(on?"M7 7h10v10H7z":"M8 5l11 7-11 7z")+'</button><div class="t"><span>'+esc(x.n)+'</span><b class="tv"'+(on?' id="rt"':"")+'>'+fm(spent(x,lt)*1e3+(on?ses():0))+'</b></div></li>'};
 const other=Math.floor(dtot()/1e3)-all.reduce((a,x)=>a+spent(x,lt),0)-(TM&&TM.date==iso(new Date())?Math.floor(ses()/1e3):0);
-return '<section class="sd"><div class="read"><div class="lab"><span>Study today</span><em>'+(TM?esc((named(TM.key)||{}).n||""):"")+'</em></div><b class="big" id="dt">'+ft(dtot())+'</b><div class="ticks" aria-hidden="true">'+"<i></i>".repeat(60)+'</div><button class="foc" data-focus="1">'+ic("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5")+'Focus mode</button></div>'+(all.length?'<ul class="subs">'+all.map(row).join("")+'</ul>':'<div class="empty">'+fig("empty")+'<p>No goals for this month. Import a plan on the Plan tab and its goals show up here.</p></div>')+(other>0?'<div class="ft">Other time logged today: '+fm(other*1e3)+'</div>':"")+'</section>'};
+return '<section class="sd"><div class="read"><div class="lab"><span>Study today</span><em>'+(TM?esc((named(TM.key)||{}).n||""):"")+'</em></div><b class="big" id="dt">'+ft(dtot())+'</b><div class="ticks" aria-hidden="true">'+"<i></i>".repeat(60)+'</div><button class="foc" data-focus="1">'+ic("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5")+'Focus mode</button></div>'+(all.length?'<ul class="subs">'+all.map(row).join("")+'</ul>':'<div class="empty">'+fig("empty")+'<p>No goals for this month. Add them on the Plan tab, or import a plan there.</p></div>')+(other>0?'<div class="ft">Other time logged today: '+fm(other*1e3)+'</div>':"")+'</section>'};
 const ses=()=>TM.accumulatedMs+(TM.startedAt?Date.now()-TM.startedAt:0);
 const lg=(dt,k)=>js("tt:"+dt,{})[k]||0;
 const svT=()=>{try{TM?localStorage.setItem("tm",JSON.stringify(TM)):localStorage.removeItem("tm")}catch(e){}};
